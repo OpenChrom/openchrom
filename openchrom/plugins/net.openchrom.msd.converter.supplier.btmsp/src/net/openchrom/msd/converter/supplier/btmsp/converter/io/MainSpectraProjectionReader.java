@@ -36,6 +36,7 @@ import org.eclipse.chemclipse.msd.converter.io.AbstractMassSpectraReader;
 import org.eclipse.chemclipse.msd.model.core.IMassSpectra;
 import org.eclipse.chemclipse.msd.model.implementation.Ion;
 import org.eclipse.chemclipse.msd.model.implementation.MassSpectra;
+import org.eclipse.chemclipse.support.xml.XmlParserFactory;
 import org.eclipse.core.runtime.IProgressMonitor;
 
 import net.openchrom.msd.converter.supplier.btmsp.converter.model.MainSpectraProjection;
@@ -85,7 +86,7 @@ public class MainSpectraProjectionReader extends AbstractMassSpectraReader {
 
 		InputStream dataXML = zipFile.getInputStream(zipEntry);
 		BufferedInputStream bufferedInputStream = new BufferedInputStream(dataXML);
-		XMLInputFactory inputFactory = XMLInputFactory.newInstance();
+		XMLInputFactory inputFactory = XmlParserFactory.createInputFactory();
 		XMLEventReader eventReader = inputFactory.createXMLEventReader(bufferedInputStream);
 		EventFilter eventFilter = new EventFilterMainSpectrum();
 		XMLEventReader filteredEventReader = inputFactory.createFilteredReader(eventReader, eventFilter);
@@ -104,7 +105,7 @@ public class MainSpectraProjectionReader extends AbstractMassSpectraReader {
 
 		InputStream dataXML = zipFile.getInputStream(zipEntry);
 		BufferedInputStream bufferedInputStream = new BufferedInputStream(dataXML);
-		XMLInputFactory inputFactory = XMLInputFactory.newInstance();
+		XMLInputFactory inputFactory = XmlParserFactory.createInputFactory();
 		XMLEventReader eventReader = inputFactory.createXMLEventReader(bufferedInputStream);
 		EventFilterSample eventFilter = new EventFilterSample();
 		XMLEventReader filteredEventReader = inputFactory.createFilteredReader(eventReader, eventFilter);
@@ -129,7 +130,7 @@ public class MainSpectraProjectionReader extends AbstractMassSpectraReader {
 
 		InputStream dataXML = zipFile.getInputStream(zipEntry);
 		BufferedInputStream bufferedInputStream = new BufferedInputStream(dataXML);
-		XMLInputFactory inputFactory = XMLInputFactory.newInstance();
+		XMLInputFactory inputFactory = XmlParserFactory.createInputFactory();
 		XMLEventReader eventReader = inputFactory.createXMLEventReader(bufferedInputStream);
 		EventFilterPeakData eventFilter = new EventFilterPeakData();
 		XMLEventReader filteredEventReader = inputFactory.createFilteredReader(eventReader, eventFilter);
