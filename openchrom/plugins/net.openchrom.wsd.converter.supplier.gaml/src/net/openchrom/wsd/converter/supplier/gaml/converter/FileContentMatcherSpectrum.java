@@ -16,22 +16,19 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 
-import javax.xml.XMLConstants;
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamReader;
 
 import org.eclipse.chemclipse.converter.core.AbstractFileContentMatcher;
+import org.eclipse.chemclipse.support.xml.XmlParserFactory;
 
 public class FileContentMatcherSpectrum extends AbstractFileContentMatcher {
 
 	@Override
 	public boolean checkFileFormat(File file) {
 
-		XMLInputFactory xmlInputFactory = XMLInputFactory.newInstance();
-		xmlInputFactory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
-		xmlInputFactory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
-		xmlInputFactory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+		XMLInputFactory xmlInputFactory = XmlParserFactory.createInputFactory();
 
 		try (InputStream fileInputStream = new FileInputStream(file)) {
 			XMLStreamReader reader = xmlInputFactory.createXMLStreamReader(fileInputStream);
