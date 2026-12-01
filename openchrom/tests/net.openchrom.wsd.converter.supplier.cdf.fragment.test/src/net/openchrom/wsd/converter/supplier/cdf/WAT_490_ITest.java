@@ -66,4 +66,12 @@ public class WAT_490_ITest {
 		assertEquals(0.047346f, chromatogram.getScan(300).getTotalSignal(), 0);
 		assertEquals(479799, chromatogram.getScan(600).getRetentionTime());
 	}
+
+	@Test
+	public void testPeaks() {
+
+		assertEquals("Uracil", chromatogram.getScan(115).getTargets().iterator().next().getLibraryInformation().getName());
+		assertEquals("Ethyl Paraben", chromatogram.getScan(266).getTargets().iterator().next().getLibraryInformation().getName());
+		assertEquals("Propyl Paraben", chromatogram.getScan(386).getTargets().iterator().next().getLibraryInformation().getName());
+	}
 }

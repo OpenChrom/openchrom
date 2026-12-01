@@ -43,6 +43,7 @@ public abstract class AbstractCDFChromatogramArrayReader implements IAbstractCDF
 
 	private int scanDelay;
 	private int scanInterval;
+	private double retentionTimeScaleFactor;
 
 	protected AbstractCDFChromatogramArrayReader(NetcdfFile chromatogram) throws IOException, NoCDFVariableDataFound, NotEnoughScanDataStored {
 
@@ -75,7 +76,7 @@ public abstract class AbstractCDFChromatogramArrayReader implements IAbstractCDF
 		if(valueScanInterval == null) {
 			throw new NoCDFVariableDataFound("There could be no data found for the variable: " + variable);
 		}
-		double retentionTimeScaleFactor = getRetentionTimeScaleFactor();
+		retentionTimeScaleFactor = getRetentionTimeScaleFactor();
 		/*
 		 * Not all supplier store a run time length.
 		 */
@@ -187,6 +188,12 @@ public abstract class AbstractCDFChromatogramArrayReader implements IAbstractCDF
 		return getAttribute(CDFConstants.ATTRIBUTE_DATASET_DATE_TIME_STAMP);
 	}
 
+	@Override
+	public String getDetectorUnit() {
+
+		return getAttribute(CDFConstants.ATTRIBUTE_DETECTOR_UNIT);
+	}
+
 	/**
 	 * Returns the trimmed value of the global attribute or an empty string if it is not stored.
 	 */
@@ -227,7 +234,10 @@ public abstract class AbstractCDFChromatogramArrayReader implements IAbstractCDF
 			ArrayFloat.D1 valuesArrayPeakRententionTime = (ArrayFloat.D1)valuesPeakRententionTime.read();
 			long rts = valuesArrayPeakRententionTime.getSize();
 			for(int p = 0; p < rts; p++) {
-				float retentionTime = valuesArrayPeakRententionTime.get(p);
+				/*
+				 * The peak retention time is stored in the retention unit, e.g. seconds.
+				 */
+				int retentionTime = (int)Math.round(valuesArrayPeakRententionTime.get(p) * retentionTimeScaleFactor);
 				ILibraryInformation libraryInformation = new LibraryInformation();
 				libraryInformation.setName(valuesArrayPeakName.getString(p));
 				IComparisonResult comparisonResult = ComparisonResult.COMPARISON_RESULT_BEST_MATCH;

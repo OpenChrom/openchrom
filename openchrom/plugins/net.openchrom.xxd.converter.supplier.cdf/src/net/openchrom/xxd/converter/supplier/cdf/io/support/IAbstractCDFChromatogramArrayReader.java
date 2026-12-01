@@ -54,6 +54,13 @@ public interface IAbstractCDFChromatogramArrayReader {
 	public String getDate();
 
 	/**
+	 * Returns the unit of the detector signal, e.g. AU or mV, or an empty string if it is not stored.
+	 *
+	 * @return String
+	 */
+	public String getDetectorUnit();
+
+	/**
 	 * Returns the net cdf file.
 	 *
 	 * @return NetcdfFile
