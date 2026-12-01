@@ -78,6 +78,12 @@ public class FISONS_A_CONTINUM_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(1, chromatogram.getNumberOfScans());

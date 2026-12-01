@@ -61,6 +61,12 @@ public class FISONS_A_CENTSIDH_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(410, chromatogram.getNumberOfScans());

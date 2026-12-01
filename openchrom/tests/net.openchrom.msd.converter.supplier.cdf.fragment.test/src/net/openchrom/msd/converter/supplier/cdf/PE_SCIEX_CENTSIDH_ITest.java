@@ -61,6 +61,12 @@ public class PE_SCIEX_CENTSIDH_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(66, chromatogram.getNumberOfScans());

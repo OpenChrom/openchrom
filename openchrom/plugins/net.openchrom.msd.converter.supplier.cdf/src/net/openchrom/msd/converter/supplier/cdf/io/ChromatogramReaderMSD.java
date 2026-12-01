@@ -213,5 +213,6 @@ public class ChromatogramReaderMSD extends AbstractChromatogramMSDReader {
 		chromatogram.setDateOfExperiment(experimentDate);
 		chromatogram.setMiscInfo(miscInfo);
 		chromatogram.setOperator(operator);
+		chromatogram.setIntensityUnit(in.getIntensityUnit());
 	}
 }

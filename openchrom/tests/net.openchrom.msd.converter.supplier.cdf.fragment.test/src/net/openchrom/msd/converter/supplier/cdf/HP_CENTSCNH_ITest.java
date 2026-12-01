@@ -74,6 +74,12 @@ public class HP_CENTSCNH_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(621, chromatogram.getNumberOfScans());

@@ -117,6 +117,53 @@ public abstract class AbstractCDFChromatogramArrayReader implements IAbstractCDF
 		return getAttribute(CDFConstants.ATTRIBUTE_EXPERIMENT_DATE_TIME_STAMP);
 	}
 
+	@Override
+	public String getIntensityUnit() {
+
+		String unit = getVariableAttribute(CDFConstants.VARIABLE_TOTAL_INTENSITY, CDFConstants.ATTRIBUTE_UNITS);
+		if(unit.isEmpty()) {
+			unit = getAttribute(CDFConstants.ATTRIBUTE_TOTAL_INTENSITY_UNITS);
+		}
+		if(unit.isEmpty()) {
+			unit = getVariableAttribute(CDFConstants.VARIABLE_INTENSITY_VALUES, CDFConstants.ATTRIBUTE_UNITS);
+		}
+		if(unit.isEmpty()) {
+			unit = getAttribute(CDFConstants.ATTRIBUTE_INTENSITY_AXIS_UNITS);
+		}
+		/*
+		 * The AIA/ANDI MS template enumerates the units.
+		 * Arbitrary intensity units carry no information for the axis title.
+		 */
+		switch(unit.toLowerCase()) {
+			case "arbitrary intensity units":
+				return "";
+			case "total counts":
+				return "counts";
+			case "counts per second":
+				return "counts/s";
+			case "volts":
+				return "V";
+			default:
+				return unit;
+		}
+	}
+
+	/**
+	 * Returns the trimmed value of the variable attribute or an empty string if it is not stored.
+	 */
+	private String getVariableAttribute(String variableName, String name) {
+
+		Variable variable = chromatogram.findVariable(variableName);
+		if(variable == null) {
+			return "";
+		}
+		Attribute attribute = variable.findAttribute(name);
+		if(attribute == null || !attribute.isString()) {
+			return "";
+		}
+		return attribute.getStringValue().trim();
+	}
+
 	/**
 	 * Returns the trimmed value of the global attribute or an empty string if it is not stored.
 	 */
