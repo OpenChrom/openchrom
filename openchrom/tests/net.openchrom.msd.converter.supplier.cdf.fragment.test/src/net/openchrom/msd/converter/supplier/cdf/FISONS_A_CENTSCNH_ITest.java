@@ -19,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.File;
 
 import org.eclipse.chemclipse.msd.model.core.IChromatogramMSD;
+import org.eclipse.chemclipse.msd.model.core.IRegularMassSpectrum;
+import org.eclipse.chemclipse.msd.model.core.MassSpectrumType;
 import org.eclipse.chemclipse.processing.core.IProcessingInfo;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.junit.jupiter.api.MethodOrderer;
@@ -72,5 +74,12 @@ public class FISONS_A_CENTSCNH_ITest {
 		assertEquals(5, chromatogram.getNumberOfScans());
 		assertEquals(857, chromatogram.getNumberOfScanIons());
 		assertEquals(6000, chromatogram.getScan(5).getRetentionTime());
+	}
+
+	@Test
+	public void testMassSpectrumType() {
+
+		IRegularMassSpectrum massSpectrum = (IRegularMassSpectrum)chromatogram.getScan(1);
+		assertEquals(MassSpectrumType.CENTROID, massSpectrum.getMassSpectrumType());
 	}
 }

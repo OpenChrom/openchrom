@@ -20,6 +20,8 @@ import java.io.File;
 import java.time.Instant;
 
 import org.eclipse.chemclipse.msd.model.core.IChromatogramMSD;
+import org.eclipse.chemclipse.msd.model.core.IRegularMassSpectrum;
+import org.eclipse.chemclipse.msd.model.core.MassSpectrumType;
 import org.eclipse.chemclipse.processing.core.IProcessingInfo;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.junit.jupiter.api.MethodOrderer;
@@ -85,5 +87,12 @@ public class KRATOS_CENTSCNH_ITest {
 		assertEquals(16, chromatogram.getNumberOfScans());
 		assertEquals(3274, chromatogram.getNumberOfScanIons());
 		assertEquals(567000, chromatogram.getScan(16).getRetentionTime());
+	}
+
+	@Test
+	public void testMassSpectrumType() {
+
+		IRegularMassSpectrum massSpectrum = (IRegularMassSpectrum)chromatogram.getScan(1);
+		assertEquals(MassSpectrumType.CENTROID, massSpectrum.getMassSpectrumType());
 	}
 }

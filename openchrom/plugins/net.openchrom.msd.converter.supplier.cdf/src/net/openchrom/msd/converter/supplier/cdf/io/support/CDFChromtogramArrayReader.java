@@ -14,6 +14,8 @@ package net.openchrom.msd.converter.supplier.cdf.io.support;
 
 import java.io.IOException;
 
+import org.eclipse.chemclipse.msd.model.core.MassSpectrumType;
+
 import net.openchrom.msd.converter.supplier.cdf.exceptions.NoCDFVariableDataFound;
 import net.openchrom.msd.converter.supplier.cdf.exceptions.NotEnoughScanDataStored;
 import net.openchrom.msd.converter.supplier.cdf.model.VendorIon;
@@ -31,11 +33,13 @@ public class CDFChromtogramArrayReader extends AbstractCDFChromatogramArrayReade
 	private float[] valueArrayAbundance;
 	private int[] valueArrayPointCount;
 	private int[] valueArrayScanIndex;
+	private MassSpectrumType massSpectrumType;
 
 	public CDFChromtogramArrayReader(NetcdfFile chromatogram) throws IOException, NoCDFVariableDataFound, NotEnoughScanDataStored {
 
 		super(chromatogram);
 		initializeScanVariables();
+		massSpectrumType = AttributeSupport.getMassSpectrumType(chromatogram);
 	}
 
 	private void initializeScanVariables() throws IOException, NoCDFVariableDataFound {
@@ -85,6 +89,7 @@ public class CDFChromtogramArrayReader extends AbstractCDFChromatogramArrayReade
 		 * Scan
 		 */
 		VendorScan massSpectrum = new VendorScan();
+		massSpectrum.setMassSpectrumType(massSpectrumType);
 		/*
 		 * --scan because the index of the array starts at 0 and not at 1.
 		 */

@@ -20,6 +20,8 @@ import java.io.File;
 import java.time.Instant;
 
 import org.eclipse.chemclipse.msd.model.core.IChromatogramMSD;
+import org.eclipse.chemclipse.msd.model.core.IRegularMassSpectrum;
+import org.eclipse.chemclipse.msd.model.core.MassSpectrumType;
 import org.eclipse.chemclipse.processing.core.IProcessingInfo;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.junit.jupiter.api.MethodOrderer;
@@ -96,5 +98,12 @@ public class FISONS_A_CONTINUM_ITest {
 
 		assertEquals(3318.0762d, chromatogram.getScan(1).getLowestIon().getIon(), 0.0001d);
 		assertEquals(3585.6160d, chromatogram.getScan(1).getHighestIon().getIon(), 0.0001d);
+	}
+
+	@Test
+	public void testMassSpectrumType() {
+
+		IRegularMassSpectrum massSpectrum = (IRegularMassSpectrum)chromatogram.getScan(1);
+		assertEquals(MassSpectrumType.PROFILE, massSpectrum.getMassSpectrumType());
 	}
 }
