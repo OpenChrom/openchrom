@@ -13,6 +13,7 @@
 package net.openchrom.msd.converter.supplier.cdf.io.support;
 
 import org.eclipse.chemclipse.msd.model.core.IChromatogramMSD;
+import org.eclipse.chemclipse.msd.model.core.MassSpectrumType;
 
 import net.openchrom.msd.converter.supplier.cdf.model.VendorChromatogram;
 
@@ -33,12 +34,25 @@ public class AttributeSupport {
 	 */
 	public static boolean isLibrary(NetcdfFile netcdfFile) {
 
+		return CDFConstants.EXPERIMENT_TYPE_LIBRARY.equalsIgnoreCase(getExperimentType(netcdfFile));
+	}
+
+	public static MassSpectrumType getMassSpectrumType(NetcdfFile netcdfFile) {
+
+		if(CDFConstants.EXPERIMENT_TYPE_CONTINUUM.equalsIgnoreCase(getExperimentType(netcdfFile))) {
+			return MassSpectrumType.PROFILE;
+		}
+		return MassSpectrumType.CENTROID;
+	}
+
+	private static String getExperimentType(NetcdfFile netcdfFile) {
+
 		Attribute experimentType = netcdfFile.findGlobalAttribute(CDFConstants.ATTRIBUTE_EXPERIMENT_TYPE);
 		if(experimentType == null) {
-			return false;
+			return "";
 		}
 		String value = experimentType.getStringValue();
-		return value != null && CDFConstants.EXPERIMENT_TYPE_LIBRARY.equalsIgnoreCase(value.trim());
+		return value == null ? "" : value.trim();
 	}
 
 	public static void setAttributes(Builder builder, IChromatogramMSD chromatogram) {

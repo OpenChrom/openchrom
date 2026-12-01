@@ -19,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.File;
 
 import org.eclipse.chemclipse.msd.model.core.IChromatogramMSD;
+import org.eclipse.chemclipse.msd.model.core.IRegularMassSpectrum;
+import org.eclipse.chemclipse.msd.model.core.MassSpectrumType;
 import org.eclipse.chemclipse.processing.core.IProcessingInfo;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.junit.jupiter.api.MethodOrderer;
@@ -72,5 +74,12 @@ public class EXTREL_CENTSIDL_ITest {
 		assertEquals(9, chromatogram.getNumberOfScans());
 		assertEquals(39, chromatogram.getNumberOfScanIons());
 		assertEquals(659707, chromatogram.getScan(9).getRetentionTime());
+	}
+
+	@Test
+	public void testMassSpectrumType() {
+
+		IRegularMassSpectrum massSpectrum = (IRegularMassSpectrum)chromatogram.getScan(1);
+		assertEquals(MassSpectrumType.CENTROID, massSpectrum.getMassSpectrumType());
 	}
 }

@@ -12,7 +12,7 @@
  *******************************************************************************/
 package net.openchrom.msd.converter.supplier.cdf.model;
 
-import org.eclipse.chemclipse.msd.model.core.IScanMSD;
+import org.eclipse.chemclipse.msd.model.core.IRegularMassSpectrum;
 
-public interface IVendorScan extends IScanMSD {
+public interface IVendorScan extends IRegularMassSpectrum {
 }

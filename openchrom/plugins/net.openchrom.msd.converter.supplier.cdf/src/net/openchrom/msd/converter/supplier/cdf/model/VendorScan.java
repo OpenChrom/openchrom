@@ -12,10 +12,10 @@
  *******************************************************************************/
 package net.openchrom.msd.converter.supplier.cdf.model;
 
-import org.eclipse.chemclipse.msd.model.core.AbstractScanMSD;
+import org.eclipse.chemclipse.msd.model.core.AbstractRegularMassSpectrum;
 import org.eclipse.chemclipse.msd.model.core.IIon;
 
-public class VendorScan extends AbstractScanMSD implements IVendorScan {
+public class VendorScan extends AbstractRegularMassSpectrum implements IVendorScan {
 
 	/**
 	 * Renew the serialVersionUID any time you have changed some fields or

@@ -114,6 +114,8 @@ public class CDFConstants {
 	 * instead of a chromatographic run.
 	 */
 	public static final String EXPERIMENT_TYPE_LIBRARY = "Library Mass Spectrum";
+	public static final String EXPERIMENT_TYPE_CENTROIDED = "Centroided Mass Spectrum";
+	public static final String EXPERIMENT_TYPE_CONTINUUM = "Continuum Mass Spectrum";
 	/*
 	 * Variable attributes which scale the stored raw values. The netCDF library
 	 * does not apply them when a file is opened unenhanced.
