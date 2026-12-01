@@ -102,6 +102,10 @@ public class PeakSupport {
 
 	private static final Logger logger = Logger.getLogger(PeakSupport.class);
 	/*
+	 * 2 minutes, see trimEmptyBorders(...): SNIP 175 iterations at 5 scans/s ~ 35 seconds.
+	 */
+	private static final int TRIM_PADDING_RETENTION_TIME = 120000;
+	/*
 	 * Map by instance, not by IChromatogram#hashCode().
 	 * The hash code only covers the number of scans and the start/stop retention time.
 	 * Hence, all trace reference chromatograms (e.g. 107 > 91.0 @20, 121 > 91.0 @15)
@@ -376,6 +380,7 @@ public class PeakSupport {
 		if(chromatogramPeaks.isEmpty()) {
 			IChromatogramCSD chromatogramCopy = createChromatogramCopy(chromatogram, traces);
 			if(chromatogramCopy != null) {
+				trimEmptyBorders(chromatogramCopy);
 				IProcessingInfo<?> processingInfo = processOptimizeChromatogram(chromatogramCopy);
 				if(!processingInfo.hasErrorMessages()) {
 					/*
@@ -572,6 +577,55 @@ public class PeakSupport {
 		}
 
 		return chromatogramCopy;
+	}
+
+	/*
+	 * Trace chromatograms (e.g. MS/MS MRM transitions) are often only recorded in a short
+	 * time segment. As the full time range is enforced, the remaining scans are empty (0).
+	 * Remove the leading and trailing empty scans, but keep a padding of empty scans.
+	 * The padding (> SNIP iterations * target scan interval) ensures that the baseline,
+	 * smoothing and peak detection results in the signal region are not altered.
+	 * The scan density grid is aligned to absolute retention times, hence it is unchanged too.
+	 */
+	private void trimEmptyBorders(IChromatogramCSD chromatogramCopy) {
+
+		List<IScan> scans = chromatogramCopy.getScans();
+		int size = scans.size();
+		int first = -1;
+		int last = -1;
+		for(int i = 0; i < size; i++) {
+			if(scans.get(i).getTotalSignal() != 0) {
+				if(first < 0) {
+					first = i;
+				}
+				last = i;
+			}
+		}
+
+		/*
+		 * Only empty scans, keep as is and return if true.
+		 */
+		if(first < 0) {
+			return; 
+		}
+
+		/*
+		 * Nothing to trim.
+		 */
+		int retentionTimeStart = scans.get(first).getRetentionTime() - TRIM_PADDING_RETENTION_TIME;
+		int retentionTimeStop = scans.get(last).getRetentionTime() + TRIM_PADDING_RETENTION_TIME;
+		if(scans.get(0).getRetentionTime() >= retentionTimeStart && scans.get(size - 1).getRetentionTime() <= retentionTimeStop) {
+			return;
+		}
+
+		List<IScan> scansTrimmed = new ArrayList<>();
+		for(IScan scan : scans) {
+			int retentionTime = scan.getRetentionTime();
+			if(retentionTime >= retentionTimeStart && retentionTime <= retentionTimeStop) {
+				scansTrimmed.add(scan);
+			}
+		}
+		chromatogramCopy.replaceAllScans(scansTrimmed);
 	}
 
 	/*
