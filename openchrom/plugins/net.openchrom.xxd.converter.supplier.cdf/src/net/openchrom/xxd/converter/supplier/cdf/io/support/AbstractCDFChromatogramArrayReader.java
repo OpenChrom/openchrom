@@ -129,6 +129,13 @@ public abstract class AbstractCDFChromatogramArrayReader implements IAbstractCDF
 		variable = CDFConstants.VARIABLE_ORDINATE_VALUES;
 		Variable valuesIntensity = chromatogram.findVariable(variable);
 		if(valuesIntensity == null) {
+			/*
+			 * Early drafts of the AIA template, e.g. HP ChemStation, name the signal raw_data.
+			 */
+			variable = CDFConstants.VARIABLE_RAW_DATA;
+			valuesIntensity = chromatogram.findVariable(variable);
+		}
+		if(valuesIntensity == null) {
 			throw new NoCDFVariableDataFound("There could be no data found for the variable: " + variable);
 		}
 
