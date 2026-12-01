@@ -74,6 +74,12 @@ public class KRATOS_CENTSCNL_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("counts", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(16, chromatogram.getNumberOfScans());

@@ -61,6 +61,12 @@ public class TEKNIVNT_CENTSCNH_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("counts", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(19, chromatogram.getNumberOfScans());

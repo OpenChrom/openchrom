@@ -61,6 +61,12 @@ public class EXTREL_CONTINUM_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(2, chromatogram.getNumberOfScans());

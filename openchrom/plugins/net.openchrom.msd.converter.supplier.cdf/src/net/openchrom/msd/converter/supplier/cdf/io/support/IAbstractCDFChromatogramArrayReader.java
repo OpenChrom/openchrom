@@ -66,6 +66,14 @@ public interface IAbstractCDFChromatogramArrayReader {
 	public String getDateOfExperiment();
 
 	/**
+	 * Returns the unit of the total intensity, e.g. counts, or an empty string if it is not stored
+	 * or only arbitrary intensity units are stored.
+	 * 
+	 * @return String
+	 */
+	public String getIntensityUnit();
+
+	/**
 	 * Returns the net cdf file.
 	 * 
 	 * @return NetcdfFile

@@ -90,6 +90,9 @@ public class CDFConstants {
 	public static final String ATTRIBUTE_RAW_DATA_MASS_FORMAT = "raw_data_mass_format";
 	public static final String ATTRIBUTE_RAW_DATA_TIME_FORMAT = "raw_data_time_format";
 	public static final String ATTRIBUTE_RAW_DATA_INTENSITY_FORMAT = "raw_data_intensity_format";
+	public static final String ATTRIBUTE_TOTAL_INTENSITY_UNITS = "total_intensity_units"; // early template drafts, e.g. Finnigan
+	public static final String ATTRIBUTE_INTENSITY_AXIS_UNITS = "intensity_axis_units"; // early template drafts, e.g. Finnigan
+	public static final String ATTRIBUTE_UNITS = "units";
 	/*
 	 * Library (*.CDF) specific dimensions and variables.
 	 */

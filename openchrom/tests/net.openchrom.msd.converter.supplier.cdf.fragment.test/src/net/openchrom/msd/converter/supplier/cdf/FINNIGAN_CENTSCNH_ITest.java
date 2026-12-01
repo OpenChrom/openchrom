@@ -67,6 +67,12 @@ public class FINNIGAN_CENTSCNH_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("counts", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(100, chromatogram.getNumberOfScans());
