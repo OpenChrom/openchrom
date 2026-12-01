@@ -68,6 +68,12 @@ public class SOLV001_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("µV", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(1200, chromatogram.getNumberOfScans());

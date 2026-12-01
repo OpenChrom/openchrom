@@ -61,6 +61,12 @@ public class WATERS4_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("V", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(1200, chromatogram.getNumberOfScans());

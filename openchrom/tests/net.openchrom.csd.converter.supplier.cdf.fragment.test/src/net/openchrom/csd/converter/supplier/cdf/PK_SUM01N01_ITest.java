@@ -74,6 +74,12 @@ public class PK_SUM01N01_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("counts/uV second", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(5250, chromatogram.getNumberOfScans());

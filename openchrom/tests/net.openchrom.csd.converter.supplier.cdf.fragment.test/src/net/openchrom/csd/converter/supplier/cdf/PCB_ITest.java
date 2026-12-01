@@ -68,6 +68,12 @@ public class PCB_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(6401, chromatogram.getNumberOfScans());

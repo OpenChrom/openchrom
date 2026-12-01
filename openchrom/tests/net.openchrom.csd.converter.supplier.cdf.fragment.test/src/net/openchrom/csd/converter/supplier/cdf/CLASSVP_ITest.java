@@ -67,6 +67,12 @@ public class CLASSVP_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("V", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(1440, chromatogram.getNumberOfScans());

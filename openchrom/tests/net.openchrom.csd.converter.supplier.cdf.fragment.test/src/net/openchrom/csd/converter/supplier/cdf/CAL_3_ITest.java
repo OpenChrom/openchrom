@@ -74,6 +74,12 @@ public class CAL_3_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("V", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(4501, chromatogram.getNumberOfScans());
