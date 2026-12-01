@@ -74,6 +74,12 @@ public class SHIMADZU_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("µV", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(1080, chromatogram.getNumberOfScans());

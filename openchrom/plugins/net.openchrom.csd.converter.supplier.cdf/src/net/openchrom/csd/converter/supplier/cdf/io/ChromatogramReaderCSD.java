@@ -176,5 +176,6 @@ public class ChromatogramReaderCSD extends AbstractChromatogramCSDReader {
 		}
 		chromatogram.setDate(creationDate);
 		chromatogram.setOperator(operator);
+		chromatogram.setIntensityUnit(in.getIntensityUnit());
 	}
 }

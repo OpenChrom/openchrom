@@ -61,6 +61,14 @@ public interface IAbstractCDFChromatogramArrayReader {
 	public String getDetectorUnit();
 
 	/**
+	 * Returns the detector unit as intensity axis unit, with common spellings
+	 * normalized, e.g. "MV" to mV or "uVolts" to µV. An empty string is returned if it is not stored.
+	 *
+	 * @return String
+	 */
+	public String getIntensityUnit();
+
+	/**
 	 * Returns the net cdf file.
 	 *
 	 * @return NetcdfFile

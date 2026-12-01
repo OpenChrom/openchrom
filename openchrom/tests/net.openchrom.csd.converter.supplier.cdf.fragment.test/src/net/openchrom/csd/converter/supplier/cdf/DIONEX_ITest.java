@@ -68,6 +68,12 @@ public class DIONEX_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("µS", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(2405, chromatogram.getNumberOfScans());

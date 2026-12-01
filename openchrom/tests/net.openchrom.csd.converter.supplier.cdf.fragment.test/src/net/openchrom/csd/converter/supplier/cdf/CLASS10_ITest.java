@@ -74,6 +74,12 @@ public class CLASS10_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("V", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(1997, chromatogram.getNumberOfScans());

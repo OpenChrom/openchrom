@@ -68,6 +68,12 @@ public class EXAMPLE_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(4000, chromatogram.getNumberOfScans());

@@ -218,6 +218,28 @@ public abstract class AbstractCDFChromatogramArrayReader implements IAbstractCDF
 		return getAttribute(CDFConstants.ATTRIBUTE_DETECTOR_UNIT);
 	}
 
+	/*
+	 * Suppliers spell the unit differently, e.g. Waters stores "MV",
+	 * which is millivolts and not megavolts.
+	 */
+	@Override
+	public String getIntensityUnit() {
+
+		String detectorUnit = getDetectorUnit();
+		switch(detectorUnit.toLowerCase()) {
+			case "v", "volt", "volts":
+				return "V";
+			case "mv", "millivolt", "millivolts":
+				return "mV";
+			case "uv", "uvolt", "uvolts", "microvolt", "microvolts":
+				return "µV";
+			case "us":
+				return "µS";
+			default:
+				return detectorUnit;
+		}
+	}
+
 	/**
 	 * Returns the trimmed value of the global attribute or an empty string if it is not stored.
 	 */

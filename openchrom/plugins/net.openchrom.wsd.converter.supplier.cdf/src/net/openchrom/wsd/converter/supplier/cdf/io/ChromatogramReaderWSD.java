@@ -180,17 +180,6 @@ public class ChromatogramReaderWSD extends AbstractChromatogramWSDReader {
 		/*
 		 * Tells e.g. a refractive index detector (mV) apart from an absorbance detector (AU).
 		 */
-		chromatogram.setIntensityUnit(getIntensityUnit(in.getDetectorUnit()));
-	}
-
-	/**
-	 * Waters stores the unit in upper case, e.g. "MV", which is millivolts and not megavolts.
-	 */
-	private String getIntensityUnit(String detectorUnit) {
-
-		if(detectorUnit.equalsIgnoreCase("mV")) {
-			return "mV";
-		}
-		return detectorUnit;
+		chromatogram.setIntensityUnit(in.getIntensityUnit());
 	}
 }

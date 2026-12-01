@@ -74,6 +74,12 @@ public class TGNTHPLAS_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("µV", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(15626, chromatogram.getNumberOfScans());

@@ -61,6 +61,12 @@ public class WAT_MS2D_ITest {
 	}
 
 	@Test
+	public void testIntensityUnit() {
+
+		assertEquals("Intens", chromatogram.getIntensityUnit());
+	}
+
+	@Test
 	public void testScans() {
 
 		assertEquals(628, chromatogram.getNumberOfScans());
