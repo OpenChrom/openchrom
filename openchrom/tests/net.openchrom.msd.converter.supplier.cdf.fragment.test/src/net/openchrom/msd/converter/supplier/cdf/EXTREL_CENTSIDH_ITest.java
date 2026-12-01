@@ -73,7 +73,7 @@ public class EXTREL_CENTSIDH_ITest {
 
 		assertEquals(9, chromatogram.getNumberOfScans());
 		assertEquals(39, chromatogram.getNumberOfScanIons());
-		assertEquals(659707, chromatogram.getScan(9).getRetentionTime());
+		assertEquals(659708, chromatogram.getScan(9).getRetentionTime());
 	}
 
 	@Test

@@ -73,7 +73,7 @@ public class PE_SCIEX_CENTSCNH_ITest {
 
 		assertEquals(35, chromatogram.getNumberOfScans());
 		assertEquals(422, chromatogram.getNumberOfScanIons());
-		assertEquals(3116020, chromatogram.getScan(35).getRetentionTime());
+		assertEquals(3116021, chromatogram.getScan(35).getRetentionTime());
 	}
 
 	@Test

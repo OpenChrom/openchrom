@@ -14,6 +14,8 @@ package net.openchrom.msd.converter.supplier.cdf.io.support;
 
 import java.io.IOException;
 
+import org.eclipse.chemclipse.model.core.IChromatogramOverview;
+
 import net.openchrom.msd.converter.supplier.cdf.exceptions.NoCDFVariableDataFound;
 import net.openchrom.msd.converter.supplier.cdf.exceptions.NotEnoughScanDataStored;
 
@@ -69,7 +71,7 @@ public abstract class AbstractCDFChromatogramArrayReader implements IAbstractCDF
 	@Override
 	public int getScanDelay() {
 
-		return (int)(valueArrayScanAcquisitionTime.get(0) * 1000);
+		return (int)Math.round(valueArrayScanAcquisitionTime.get(0) * IChromatogramOverview.SECOND_CORRELATION_FACTOR);
 	}
 
 	@Override
@@ -90,7 +92,7 @@ public abstract class AbstractCDFChromatogramArrayReader implements IAbstractCDF
 		for(int i = 0; i < massSpectra - 1; i++) {
 			interval += (valueArrayScanAcquisitionTime.get(i + 1) - valueArrayScanAcquisitionTime.get(i));
 		}
-		return (int)((interval / massSpectra) * 1000);
+		return (int)Math.round((interval / (massSpectra - 1)) * IChromatogramOverview.SECOND_CORRELATION_FACTOR);
 	}
 
 	@Override
@@ -186,6 +188,6 @@ public abstract class AbstractCDFChromatogramArrayReader implements IAbstractCDF
 	public int getScanAcquisitionTime(int scan) {
 
 		// Decrement scan because the array has another index.
-		return (int)(valueArrayScanAcquisitionTime.get(--scan) * 1000);
+		return (int)Math.round(valueArrayScanAcquisitionTime.get(--scan) * IChromatogramOverview.SECOND_CORRELATION_FACTOR);
 	}
 }
