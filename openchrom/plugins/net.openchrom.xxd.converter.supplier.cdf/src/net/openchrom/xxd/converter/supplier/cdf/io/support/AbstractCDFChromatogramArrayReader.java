@@ -27,6 +27,7 @@ import org.eclipse.chemclipse.model.implementation.IdentificationTarget;
 import net.openchrom.xxd.converter.supplier.cdf.exceptions.NoCDFVariableDataFound;
 import net.openchrom.xxd.converter.supplier.cdf.exceptions.NotEnoughScanDataStored;
 
+import ucar.ma2.Array;
 import ucar.ma2.ArrayChar;
 import ucar.ma2.ArrayFloat;
 import ucar.nc2.Attribute;
@@ -114,6 +115,22 @@ public abstract class AbstractCDFChromatogramArrayReader implements IAbstractCDF
 		if(scanInterval <= 0) {
 			logger.error("No scan interval detected.");
 			scanInterval = 1;
+		}
+		/*
+		 * The optional raw data retention array stores the retention time of each point,
+		 * which takes precedence over the run time length. LabSystems XChrom stores a
+		 * run time length that is shorter than the acquired data.
+		 */
+		Variable valuesRetention = chromatogram.findVariable(CDFConstants.VARIABLE_RAW_DATA_RETENTION);
+		if(valuesRetention != null && valuesRetention.getSize() == scans.getLength()) {
+			Array retentionTimes = valuesRetention.read();
+			double firstRetentionTime = retentionTimes.getDouble(0);
+			double lastRetentionTime = retentionTimes.getDouble((int)retentionTimes.getSize() - 1);
+			int retentionInterval = (int)Math.round(((lastRetentionTime - firstRetentionTime) * retentionTimeScaleFactor) / (scans.getLength() - 1));
+			if(retentionInterval > 0) {
+				scanDelay = (int)Math.round(firstRetentionTime * retentionTimeScaleFactor);
+				scanInterval = retentionInterval;
+			}
 		}
 		/*
 		 * Several supplier, e.g. HP ChemServer, store the delay time as the negated sampling

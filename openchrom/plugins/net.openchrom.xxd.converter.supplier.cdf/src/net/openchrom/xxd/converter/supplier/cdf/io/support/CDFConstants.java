@@ -48,6 +48,7 @@ public class CDFConstants {
 	public static final String VARIABLE_ACTUAL_DELAY_TIME = "actual_delay_time";
 	public static final String VARIABLE_ORDINATE_VALUES = "ordinate_values";
 	public static final String VARIABLE_RAW_DATA = "raw_data"; // AIA template revision 0.8
+	public static final String VARIABLE_RAW_DATA_RETENTION = "raw_data_retention";
 
 	public static final String VARIABLE_PEAK_NAME = "peak_name";
 	public static final String VARIABLE_PEAK_RETENTION_TIME = "peak_retention_time";
