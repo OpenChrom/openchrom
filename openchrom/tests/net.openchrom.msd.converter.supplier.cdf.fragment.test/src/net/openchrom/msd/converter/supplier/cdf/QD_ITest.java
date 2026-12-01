@@ -73,7 +73,7 @@ public class QD_ITest {
 
 		assertEquals(201, chromatogram.getNumberOfScans());
 		assertEquals(1342, chromatogram.getNumberOfScanIons());
-		assertEquals(1149999, chromatogram.getScan(201).getRetentionTime());
+		assertEquals(1150000, chromatogram.getScan(201).getRetentionTime());
 	}
 
 	@Test

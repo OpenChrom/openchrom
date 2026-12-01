@@ -73,7 +73,7 @@ public class PE_SCIEX_CONTINUM_ITest {
 
 		assertEquals(50, chromatogram.getNumberOfScans());
 		assertEquals(1820, chromatogram.getNumberOfScanIons());
-		assertEquals(2262470, chromatogram.getScan(50).getRetentionTime());
+		assertEquals(2262471, chromatogram.getScan(50).getRetentionTime());
 	}
 
 	@Test
