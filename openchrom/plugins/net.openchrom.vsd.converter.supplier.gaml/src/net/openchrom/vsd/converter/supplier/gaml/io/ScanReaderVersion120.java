@@ -23,13 +23,13 @@ import javax.xml.parsers.ParserConfigurationException;
 
 import org.eclipse.chemclipse.logging.core.Logger;
 import org.eclipse.chemclipse.support.xml.XmlParserFactory;
-import org.eclipse.chemclipse.vsd.model.implementation.SignalInfrared;
 import org.eclipse.chemclipse.vsd.model.implementation.SignalRaman;
 import org.w3c.dom.Document;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
 import net.openchrom.vsd.converter.supplier.gaml.model.IVendorSpectrumVSD;
+import net.openchrom.vsd.converter.supplier.gaml.model.VendorSignalInfrared;
 import net.openchrom.vsd.converter.supplier.gaml.model.VendorSpectrumVSD;
 import net.openchrom.xxd.converter.supplier.gaml.io.Reader;
 import net.openchrom.xxd.converter.supplier.gaml.io.Reader120;
@@ -86,7 +86,7 @@ public class ScanReaderVersion120 {
 					int scans = Math.min(x.length, y.length);
 					for(int i = 0; i < scans; i++) {
 						if(trace.getTechnique() == Technique.IR || trace.getTechnique() == Technique.NIR) {
-							vendorScan.getScanVSD().getProcessedSignals().add(new SignalInfrared(x[i], y[i], 0));
+							vendorScan.getScanVSD().getProcessedSignals().add(new VendorSignalInfrared(x[i], y[i], Double.NaN));
 						} else if(trace.getTechnique() == Technique.RAMAN) {
 							vendorScan.getScanVSD().getProcessedSignals().add(new SignalRaman(x[i], y[i]));
 						}
