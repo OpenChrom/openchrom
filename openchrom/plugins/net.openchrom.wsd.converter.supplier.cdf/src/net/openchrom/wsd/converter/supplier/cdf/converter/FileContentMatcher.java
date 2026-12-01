@@ -14,6 +14,7 @@ package net.openchrom.wsd.converter.supplier.cdf.converter;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.regex.Pattern;
 
 import org.eclipse.chemclipse.converter.core.AbstractFileContentMatcher;
 import org.eclipse.chemclipse.logging.core.Logger;
@@ -25,6 +26,10 @@ import ucar.nc2.NetcdfFiles;
 public class FileContentMatcher extends AbstractFileContentMatcher {
 
 	private static final Logger logger = Logger.getLogger(FileContentMatcher.class);
+	/*
+	 * Refractive index detectors, e.g. the Waters 410, 2410 and 2414 which store only the model number.
+	 */
+	private static final Pattern REFRACTIVE_INDEX_DETECTOR = Pattern.compile("(?i)refractive|\\bRI\\b|^(2?410|2414)$");
 
 	@Override
 	public boolean checkFileFormat(File file) {
@@ -48,6 +53,9 @@ public class FileContentMatcher extends AbstractFileContentMatcher {
 			if(detectorName != null && detectorName.isString()) {
 				if(detectorName.getStringValue().equals("PDA") || detectorName.getStringValue().contains("DAD") //
 						|| detectorName.getStringValue().contains("UV-Vis")) {
+					return true;
+				}
+				if(REFRACTIVE_INDEX_DETECTOR.matcher(detectorName.getStringValue().trim()).find()) {
 					return true;
 				}
 			}

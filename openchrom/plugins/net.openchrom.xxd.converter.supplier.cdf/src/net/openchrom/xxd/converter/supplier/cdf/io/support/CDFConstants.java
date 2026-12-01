@@ -38,6 +38,8 @@ public class CDFConstants {
 	public static final String ATTRIBUTE_RETENTION_UNIT = "retention_unit";
 	public static final String ATTRIBUTE_INJECTION_DATE_TIME_STAMP = "injection_date_time_stamp";
 	public static final String ATTRIBUTE_OPERATOR_NAME = "operator_name";
+	public static final String ATTRIBUTE_DETECTOR_NAME = "detector_name";
+	public static final String ATTRIBUTE_DETECTOR_UNIT = "detector_unit";
 
 	public static final String VARIABLE_DETECTOR_MAXIMUM_VALUE = "detector_maximum_value";
 	public static final String VARIABLE_DETECTOR_MINIMUM_VALUE = "detector_minimum_value";

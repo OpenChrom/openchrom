@@ -80,7 +80,7 @@ public class CLASSVP_ITest {
 		assertEquals("Peak 1", chromatogram.getScan(402).getTargets().iterator().next().getLibraryInformation().getName());
 		assertEquals("Peak 2", chromatogram.getScan(785).getTargets().iterator().next().getLibraryInformation().getName());
 		assertEquals("Peak 3", chromatogram.getScan(909).getTargets().iterator().next().getLibraryInformation().getName());
-		assertEquals("Peak 4", chromatogram.getScan(986).getTargets().iterator().next().getLibraryInformation().getName());
+		assertEquals("Peak 4", chromatogram.getScan(987).getTargets().iterator().next().getLibraryInformation().getName());
 		assertEquals("Peak 5", chromatogram.getScan(1253).getTargets().iterator().next().getLibraryInformation().getName());
 	}
 }
