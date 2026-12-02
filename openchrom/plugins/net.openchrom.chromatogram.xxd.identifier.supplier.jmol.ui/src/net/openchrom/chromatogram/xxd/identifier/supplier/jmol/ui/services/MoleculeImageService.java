@@ -12,13 +12,9 @@
  *******************************************************************************/
 package net.openchrom.chromatogram.xxd.identifier.supplier.jmol.ui.services;
 
-import java.awt.Dimension;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.StringWriter;
-
-import javax.swing.JFrame;
-import javax.swing.WindowConstants;
 
 import org.eclipse.chemclipse.logging.core.Logger;
 import org.eclipse.chemclipse.model.identifier.ILibraryInformation;
@@ -155,14 +151,21 @@ public class MoleculeImageService implements IMoleculeImageService {
 
 	private Image convertMoleculeToImage(Display display, String mdl, int width, int height) {
 
-		Image image = null;
+		byte[] imageAsBytes;
 		JmolViewer jmolViewer = createViewer(width, height);
-		jmolViewer.openStringInline(mdl);
-		jmolViewer.evalString(createScript());
-		String[] errors = new String[1];
-		byte[] imageAsBytes = jmolViewer.getImageAsBytes("PNGT", width, height, 100, errors);
-		if(errors[0] != null) {
-			logger.error(errors[0]);
+		try {
+			jmolViewer.openStringInline(mdl);
+			jmolViewer.evalString(createScript());
+			String[] errors = new String[1];
+			imageAsBytes = jmolViewer.getImageAsBytes("PNGT", width, height, 100, errors);
+			if(errors[0] != null) {
+				logger.error(errors[0]);
+			}
+		} finally {
+			jmolViewer.dispose();
+		}
+		if(imageAsBytes == null) {
+			return null;
 		}
 		try (ByteArrayInputStream stream = new ByteArrayInputStream(imageAsBytes)) {
 			ImageLoader loader = new ImageLoader();
@@ -173,18 +176,15 @@ public class MoleculeImageService implements IMoleculeImageService {
 		} catch(IOException e) {
 			logger.error(errors[0]);
 		}
-		return image;
+		return null;
 	}
 
+	/**
+	 * Jmol renders the image offscreen, so the panel is never shown and needs no window.
+	 */
 	private JmolViewer createViewer(int width, int height) {
 
-		JFrame frame = new JFrame();
-		JmolPanel jmolPanel = new JmolPanel();
-		jmolPanel.setPreferredSize(new Dimension(width, height));
-		frame.add(jmolPanel);
-		frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-		frame.setVisible(false);
-		JmolViewer jmolViewer = jmolPanel.getViewer();
+		JmolViewer jmolViewer = new JmolPanel().getViewer();
 		jmolViewer.setColorBackground("white");
 		jmolViewer.setScreenDimension(width, height);
 		jmolViewer.setStringProperty("defaultLoadFilter", "2D");
