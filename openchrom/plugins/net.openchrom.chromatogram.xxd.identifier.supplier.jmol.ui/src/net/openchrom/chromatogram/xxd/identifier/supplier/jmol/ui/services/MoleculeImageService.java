@@ -41,6 +41,7 @@ import org.osgi.service.component.annotations.ConfigurationPolicy;
 
 import net.openchrom.chromatogram.xxd.identifier.supplier.jmol.ui.Activator;
 import net.openchrom.chromatogram.xxd.identifier.supplier.jmol.ui.preferences.PreferencePage;
+import net.openchrom.chromatogram.xxd.identifier.supplier.jmol.ui.preferences.PreferenceSupplier;
 import net.openchrom.xxd.identifier.supplier.cdk.converter.CDKSmilesToMoleculeConverter;
 import net.openchrom.xxd.identifier.supplier.cdk.converter.IStructureConverter;
 import net.openchrom.xxd.identifier.supplier.cdk.converter.OPSINIupacToMoleculeConverter;
@@ -157,7 +158,7 @@ public class MoleculeImageService implements IMoleculeImageService {
 		Image image = null;
 		JmolViewer jmolViewer = createViewer(width, height);
 		jmolViewer.openStringInline(mdl);
-		jmolViewer.evalString("color atoms cpk; zoom 25");
+		jmolViewer.evalString(createScript());
 		String[] errors = new String[1];
 		byte[] imageAsBytes = jmolViewer.getImageAsBytes("PNGT", width, height, 100, errors);
 		if(errors[0] != null) {
@@ -190,5 +191,19 @@ public class MoleculeImageService implements IMoleculeImageService {
 		jmolViewer.setBooleanProperty("antialiasDisplay", true);
 		jmolViewer.setBooleanProperty("antialiasImages", true);
 		return jmolViewer;
+	}
+
+	private String createScript() {
+
+		StringBuilder script = new StringBuilder();
+		script.append(PreferenceSupplier.getColorScheme().script()).append("; ");
+		script.append(PreferenceSupplier.getRenderStyle().script()).append("; ");
+		if(PreferenceSupplier.isAtomLabels()) {
+			script.append("label %e; ");
+		}
+		script.append("rotate x ").append(PreferenceSupplier.getRotationX()).append("; ");
+		script.append("rotate y ").append(PreferenceSupplier.getRotationY()).append("; ");
+		script.append("zoom ").append(PreferenceSupplier.getZoom());
+		return script.toString();
 	}
 }
