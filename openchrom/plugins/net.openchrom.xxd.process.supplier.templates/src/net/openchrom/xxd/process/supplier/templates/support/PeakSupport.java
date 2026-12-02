@@ -79,12 +79,14 @@ import org.eclipse.chemclipse.support.traces.ITrace;
 import org.eclipse.chemclipse.support.traces.TraceFactory;
 import org.eclipse.chemclipse.support.traces.TraceGeneric;
 import org.eclipse.chemclipse.support.traces.TraceHighResMSD;
+import org.eclipse.chemclipse.support.traces.TraceHighResWSD;
 import org.eclipse.chemclipse.support.traces.TraceTandemMSD;
 import org.eclipse.chemclipse.vsd.model.core.IChromatogramVSD;
 import org.eclipse.chemclipse.wsd.model.core.IChromatogramPeakWSD;
 import org.eclipse.chemclipse.wsd.model.core.IChromatogramWSD;
 import org.eclipse.chemclipse.wsd.model.core.IPeakWSD;
 import org.eclipse.chemclipse.wsd.model.core.IScanWSD;
+import org.eclipse.chemclipse.wsd.model.core.implementation.ScanSignalWSD;
 import org.eclipse.chemclipse.wsd.model.core.support.PeakBuilderWSD;
 import org.eclipse.chemclipse.wsd.model.xwc.IExtractedWavelengthSignal;
 import org.eclipse.core.runtime.NullProgressMonitor;
@@ -186,12 +188,21 @@ public class PeakSupport {
 					isPeakRelevant = true;
 					IScan scan = peakWSD.getPeakModel().getPeakMaximum();
 					if(scan instanceof IScanWSD scanWSD) {
+						/*
+						 * Each trace (rastered or high resolution range) must
+						 * contribute at least one wavelength with a signal.
+						 */
 						IExtractedWavelengthSignal extractedWavelengthSignal = scanWSD.getExtractedWavelengthSignal();
-						Set<Integer> traceSet = getTraceSet(traces);
 						exitloop:
-						for(int trace : traceSet) {
-							float abundance = extractedWavelengthSignal.getAbundance(trace);
-							if(abundance == 0) {
+						for(Set<Integer> wavelengths : getWavelengthGroups(traces)) {
+							boolean hasSignal = false;
+							for(int wavelength : wavelengths) {
+								if(extractedWavelengthSignal.getAbundance(wavelength) > 0) {
+									hasSignal = true;
+									break;
+								}
+							}
+							if(!hasSignal) {
 								isPeakRelevant = false;
 								break exitloop;
 							}
@@ -332,7 +343,7 @@ public class PeakSupport {
 				} else if(chromatogram instanceof IChromatogramMSD chromatogramMSD) {
 					peak = extractChromatogramPeakMSD(chromatogramMSD, scanRange, traces, intensityRange, includeBackground, autoAdjustScanRange, peakSelectionCriterion, peakSelectionChoice);
 				} else if(chromatogram instanceof IChromatogramWSD chromatogramWSD) {
-					peak = extractChromatogramPeakWSD(chromatogramWSD, scanRange, traces, intensityRange, includeBackground, autoAdjustScanRange);
+					peak = extractChromatogramPeakWSD(chromatogramWSD, scanRange, traces, intensityRange, includeBackground, autoAdjustScanRange, peakSelectionCriterion, peakSelectionChoice);
 				} else if(chromatogram instanceof IChromatogramVSD) {
 				}
 			} catch(PeakException e) {
@@ -566,10 +577,32 @@ public class PeakSupport {
 				scanCopy.setRetentionTime(scan.getRetentionTime());
 				chromatogramCopy.addScan(scanCopy);
 			}
-		} else if(chromatogram instanceof IChromatogramWSD) {
-			/*
-			 * TODO WSD
-			 */
+		} else if(chromatogram instanceof IChromatogramWSD chromatogramWSD) {
+			chromatogramCopy = new ChromatogramCSD();
+			if(traces.isEmpty()) {
+				for(IScan scan : chromatogramWSD.getScans()) {
+					IScanCSD scanCopy = new ScanCSD(scan.getTotalSignal());
+					scanCopy.setRetentionTime(scan.getRetentionTime());
+					chromatogramCopy.addScan(scanCopy);
+				}
+			} else {
+				/*
+				 * Rastered (e.g. 280) or high resolution (e.g. 280.5±1.5) wavelengths.
+				 */
+				Set<Integer> wavelengths = getWavelengthSet(traces);
+				for(IScan scan : chromatogramWSD.getScans()) {
+					if(scan instanceof IScanWSD scanWSD) {
+						IExtractedWavelengthSignal extractedWavelengthSignal = scanWSD.getExtractedWavelengthSignal();
+						float totalSignal = 0;
+						for(int wavelength : wavelengths) {
+							totalSignal += extractedWavelengthSignal.getAbundance(wavelength);
+						}
+						IScanCSD scanCopy = new ScanCSD(totalSignal);
+						scanCopy.setRetentionTime(scan.getRetentionTime());
+						chromatogramCopy.addScan(scanCopy);
+					}
+				}
+			}
 		} else if(chromatogram instanceof IChromatogramVSD) {
 			/*
 			 * TODO VSD
@@ -773,17 +806,30 @@ public class PeakSupport {
 		return peak;
 	}
 
-	private IChromatogramPeak extractChromatogramPeakWSD(IChromatogramWSD chromatogram, IScanRange scanRange, String traces, IntensityRange intensityRange, boolean includeBackground, boolean autoAdjustScanRange) {
+	private IChromatogramPeak extractChromatogramPeakWSD(IChromatogramWSD chromatogram, IScanRange scanRange, String traces, IntensityRange intensityRange, boolean includeBackground, boolean autoAdjustScanRange, PeakSelectionCriterion peakSelectionCriterion, PeakSelectionChoice peakSelectionChoice) {
 
 		IChromatogramPeak peak = null;
-
-		// scanRange = getScanRangeOptimizedByPeakDetector(chromatogram, scanRange, traces, autoAdjustScanRange); // TODO
 		if(!traces.isEmpty()) {
+			/*
+			 * Optimize the scan range on the extracted wavelength chromatogram,
+			 * the same as it is done for MSD (TraceNominalMSD / TraceHighResMSD).
+			 * The TIC range is not optimized on purpose to keep the established results.
+			 */
+			scanRange = getScanRangeOptimizedByPeakDetector(chromatogram, scanRange, peakSelectionCriterion, peakSelectionChoice, traces, autoAdjustScanRange);
+			/*
+			 * Rastered (e.g. 280) or high resolution (e.g. 280.5±1.5) wavelengths.
+			 */
+			Set<Integer> wavelengths = getWavelengthSet(traces);
 			if(intensityRange != null) {
-				Set<Integer> traceSet = getTraceSet(traces);
-				peak = PeakBuilderWSD.createPeak(chromatogram, scanRange, intensityRange.getStartIntensity(), intensityRange.getStopIntensity(), traceSet);
+				peak = PeakBuilderWSD.createPeak(chromatogram, scanRange, intensityRange.getStartIntensity(), intensityRange.getStopIntensity(), wavelengths);
 			} else {
-				peak = PeakBuilderWSD.createPeak(chromatogram, scanRange, includeBackground, getTraceSet(traces), MarkedTraceModus.INCLUDE);
+				/*
+				 * Must be called with 'exclude' mode, so given wavelengths will be 'excluded' from
+				 * AbstractScanWSD#getTotalSignal(IMarkedTraces) removal, the same as for MSD.
+				 * 'include' would sum up all wavelengths except the given traces.
+				 */
+				peak = PeakBuilderWSD.createPeak(chromatogram, scanRange, includeBackground, wavelengths, MarkedTraceModus.EXCLUDE);
+				reducePeakScanToWavelengths(chromatogram, peak, wavelengths);
 			}
 		} else {
 			if(intensityRange != null) {
@@ -794,6 +840,55 @@ public class PeakSupport {
 		}
 
 		return peak;
+	}
+
+	/**
+	 * The peak builder copies the complete spectrum at the peak maximum.
+	 * Reduce it to the given wavelengths and remove the background, so that
+	 * the peak spectrum matches the integrated trace area. This is equivalent
+	 * to the MSD peak mass spectrum that contains the selected ions only.
+	 *
+	 * @param chromatogram
+	 * @param peak
+	 * @param wavelengths
+	 */
+	private void reducePeakScanToWavelengths(IChromatogramWSD chromatogram, IChromatogramPeak peak, Set<Integer> wavelengths) {
+
+		if(peak != null && peak.getPeakModel().getPeakMaximum() instanceof IScanWSD peakScan) {
+			IPeakModel peakModel = peak.getPeakModel();
+			int retentionTime = peakModel.getRetentionTimeAtPeakMaximum();
+			/*
+			 * Raw signals of the available wavelengths.
+			 */
+			IScan scan = chromatogram.getScan(chromatogram.getScanNumber(retentionTime));
+			Map<Integer, Float> signals = new TreeMap<>();
+			if(scan instanceof IScanWSD scanWSD) {
+				IExtractedWavelengthSignal extractedWavelengthSignal = scanWSD.getExtractedWavelengthSignal();
+				for(int wavelength : wavelengths) {
+					if(scanWSD.getScanSignal((float)wavelength).isPresent()) {
+						signals.put(wavelength, extractedWavelengthSignal.getAbundance(wavelength));
+					}
+				}
+			}
+			/*
+			 * Distribute the background corrected signal on the traces.
+			 */
+			if(!signals.isEmpty()) {
+				boolean positive = signals.values().stream().allMatch(s -> s > 0);
+				double sum = signals.values().stream().mapToDouble(Float::doubleValue).sum();
+				/*
+				 * The background is calculated on the traces, hence it can be subtracted directly.
+				 * Don't use peakModel.getPeakAbundance(), as it returns the total signal of the
+				 * (not yet reduced) complete spectrum.
+				 */
+				float peakAbundance = Math.max(0.0f, (float)(sum - peakModel.getBackgroundAbundance(retentionTime)));
+				peakScan.deleteScanSignals();
+				for(Map.Entry<Integer, Float> entry : signals.entrySet()) {
+					double share = (positive && sum > 0) ? entry.getValue() / sum : 1.0d / signals.size();
+					peakScan.addScanSignal(new ScanSignalWSD(entry.getKey(), (float)(peakAbundance * share)));
+				}
+			}
+		}
 	}
 
 	private IChromatogramPeak extractPeakByScanRangeHighResolutionMS(IChromatogramMSD chromatogram, IScanRange scanRange, PeakSelectionCriterion peakSelectionCriterion, PeakSelectionChoice peakSelectionChoice, String traces, IntensityRange intensityRange, boolean includeBackground, boolean autoAdjustScanRange) {
@@ -1065,5 +1160,62 @@ public class PeakSupport {
 		}
 
 		return traces;
+	}
+
+	/**
+	 * Returns all wavelengths (nm) of the given WSD traces.
+	 *
+	 * @param content
+	 * @return {@link Set}
+	 */
+	private Set<Integer> getWavelengthSet(String content) {
+
+		Set<Integer> wavelengths = new HashSet<>();
+		for(Set<Integer> wavelengthGroup : getWavelengthGroups(content)) {
+			wavelengths.addAll(wavelengthGroup);
+		}
+
+		return wavelengths;
+	}
+
+	/**
+	 * Returns the wavelengths (nm) of each WSD trace, e.g.:
+	 * 280 (TraceRasteredWSD) -> [280]
+	 * 280.5±1.5 (TraceHighResWSD) -> [279, 280, 281, 282]
+	 *
+	 * @param content
+	 * @return {@link List}
+	 */
+	private List<Set<Integer>> getWavelengthGroups(String content) {
+
+		List<Set<Integer>> wavelengthGroups = new ArrayList<>();
+		Class<? extends ITrace> clazz = TraceFactory.getTraceType(content, DetectorType.WSD);
+		if(clazz.equals(TraceHighResWSD.class)) {
+			for(TraceHighResWSD trace : TraceFactory.parseTraces(content, TraceHighResWSD.class)) {
+				Set<Integer> wavelengths = new HashSet<>();
+				int start = (int)Math.ceil(trace.getStartWavelength());
+				int stop = (int)Math.floor(trace.getStopWavelength());
+				for(int wavelength = start; wavelength <= stop; wavelength++) {
+					if(wavelength > 0) {
+						wavelengths.add(wavelength);
+					}
+				}
+				/*
+				 * The range might not contain a full nanometer, e.g. 280.3±0.1
+				 */
+				if(wavelengths.isEmpty()) {
+					wavelengths.add((int)Math.round(trace.getWavelength()));
+				}
+				wavelengthGroups.add(wavelengths);
+			}
+		} else {
+			for(ITrace trace : TraceFactory.parseTraces(content, TraceGeneric.class)) {
+				Set<Integer> wavelengths = new HashSet<>();
+				wavelengths.add((int)Math.round(trace.getValue()));
+				wavelengthGroups.add(wavelengths);
+			}
+		}
+
+		return wavelengthGroups;
 	}
 }
