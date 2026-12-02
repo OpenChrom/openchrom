@@ -187,6 +187,8 @@ public class MoleculeImageService implements IMoleculeImageService {
 		jmolViewer.setColorBackground("white");
 		jmolViewer.setScreenDimension(width, height);
 		jmolViewer.setStringProperty("defaultLoadFilter", "2D");
+		jmolViewer.setBooleanProperty("antialiasDisplay", true);
+		jmolViewer.setBooleanProperty("antialiasImages", true);
 		return jmolViewer;
 	}
 }
