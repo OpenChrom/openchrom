@@ -159,7 +159,7 @@ public class MoleculeImageService implements IMoleculeImageService {
 		jmolViewer.openStringInline(mdl);
 		jmolViewer.evalString("color atoms cpk; zoom 25");
 		String[] errors = new String[1];
-		byte[] imageAsBytes = jmolViewer.getImageAsBytes("PNG", width, height, 100, errors);
+		byte[] imageAsBytes = jmolViewer.getImageAsBytes("PNGT", width, height, 100, errors);
 		if(errors[0] != null) {
 			logger.error(errors[0]);
 		}
