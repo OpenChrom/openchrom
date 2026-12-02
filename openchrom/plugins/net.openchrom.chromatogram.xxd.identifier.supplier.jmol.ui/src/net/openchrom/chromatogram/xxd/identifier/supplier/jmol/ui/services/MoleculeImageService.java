@@ -174,7 +174,7 @@ public class MoleculeImageService implements IMoleculeImageService {
 				return new Image(display, data[0]);
 			}
 		} catch(IOException e) {
-			logger.error(errors[0]);
+			logger.error(e);
 		}
 		return null;
 	}
