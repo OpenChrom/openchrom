@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <?pde version="3.8"?>
-<target name="OpenChrom" sequenceNumber="44">
+<target name="OpenChrom" sequenceNumber="45">
 <locations>
 	<location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">
 		<repository location="https://mirror.lablicate.com/eclipse/releases/2026-09/"/>
@@ -36,6 +36,7 @@
 	<location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">
 		<repository location="https://mirror.lablicate.com/eclipse/tools/orbit/simrel/orbit-aggregation/2026-09"/>
 		<unit id="org.apache.commons.commons-csv"/>
+		<unit id="org.apache.logging.log4j.to.slf4j"/>
 		<unit id="org.apache.poi"/>
 		<unit id="org.apache.poi.ooxml"/>
 		<unit id="org.apache.poi.ooxml.schemas"/>
