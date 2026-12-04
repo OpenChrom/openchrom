@@ -17,7 +17,6 @@ import java.lang.reflect.InvocationTargetException;
 
 import org.eclipse.chemclipse.converter.exceptions.NoConverterAvailableException;
 import org.eclipse.chemclipse.logging.core.Logger;
-import org.eclipse.chemclipse.model.exceptions.ChromatogramIsNullException;
 import org.eclipse.chemclipse.model.notifier.UpdateNotifier;
 import org.eclipse.chemclipse.msd.converter.database.DatabaseConverter;
 import org.eclipse.chemclipse.msd.converter.exceptions.NoMassSpectrumConverterAvailableException;
@@ -225,7 +224,7 @@ public class CmsLibraryEditor implements IChemClipseEditor {
 		}
 	}
 
-	private void importMassSpectra(File file) throws ChromatogramIsNullException {
+	private void importMassSpectra(File file) {
 
 		/*
 		 * Import the chromatogram here, but do not set to the chromatogram ui,
