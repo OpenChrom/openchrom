@@ -21,7 +21,6 @@ import java.util.SortedSet;
 import java.util.TreeSet;
 
 import org.eclipse.chemclipse.model.core.IScan;
-import org.eclipse.chemclipse.model.exceptions.ChromatogramIsNullException;
 import org.eclipse.chemclipse.msd.model.core.IChromatogramMSD;
 import org.eclipse.chemclipse.msd.model.core.IChromatogramPeakMSD;
 import org.eclipse.chemclipse.msd.model.exceptions.NoExtractedIonSignalStoredException;
@@ -70,7 +69,7 @@ public class MassShiftDetector {
 	 * @return CalculateIonCertainties
 	 * @throws IllegalArgumentException
 	 */
-	public CalculatedIonCertainties calculateIonCertainties(IChromatogramMSD referenceChromatogram, IChromatogramMSD isotopeChromatogram, IProcessorSettings processorSettings, IProgressMonitor monitor) throws ChromatogramIsNullException, IllegalArgumentException {
+	public CalculatedIonCertainties calculateIonCertainties(IChromatogramMSD referenceChromatogram, IChromatogramMSD isotopeChromatogram, IProcessorSettings processorSettings, IProgressMonitor monitor) throws IllegalArgumentException {
 
 		validateArguments(referenceChromatogram, isotopeChromatogram, processorSettings);
 		/*
@@ -345,7 +344,7 @@ public class MassShiftDetector {
 		}
 	}
 
-	private IExtractedIonSignals extractIonSignals(IChromatogramMSD chromatogram, IProcessorSettings processorSettings, int startScan, int stopScan) throws ChromatogramIsNullException {
+	private IExtractedIonSignals extractIonSignals(IChromatogramMSD chromatogram, IProcessorSettings processorSettings, int startScan, int stopScan) {
 
 		ExtractedIonSignalExtractor extractedIonSignalExtractor = new ExtractedIonSignalExtractor(chromatogram);
 		IExtractedIonSignals extractedIonSignals = extractedIonSignalExtractor.getExtractedIonSignals(startScan, stopScan);
