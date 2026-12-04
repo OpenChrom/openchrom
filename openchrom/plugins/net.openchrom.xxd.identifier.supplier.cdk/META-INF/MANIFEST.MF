@@ -18,6 +18,7 @@ Require-Bundle: org.eclipse.equinox.common,
  org.eclipse.chemclipse.chromatogram.xxd.identifier;bundle-version="0.9.0",
  javax.vecmath;bundle-version="1.5.2",
  org.apache.logging.log4j.api;bundle-version="[2.25.3,3.0.0)
+Require-Capability: osgi.identity;filter:="(&(osgi.identity=net.openchrom.logging.log4j)(type=osgi.fragment))"
 Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy
 Export-Package: net.openchrom.xxd.identifier.supplier.cdk.converter,
