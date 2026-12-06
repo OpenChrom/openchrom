@@ -7,5 +7,5 @@ Bundle-Version: 1.6.44.qualifier
 Bundle-Vendor: OpenChrom
 Fragment-Host: org.apache.logging.log4j.api;bundle-version="[2.25.0,3.0.0)"
 Bundle-RequiredExecutionEnvironment: JavaSE-25
-Import-Package: org.apache.logging.slf4j;version="[2.25.0,3.0.0)"
+Require-Bundle: org.apache.logging.log4j.core;bundle-version="2.26.1"
 Require-Capability: osgi.identity;filter:="(&(osgi.identity=org.eclipse.chemclipse.logging.slf4j)(type=osgi.fragment))"
