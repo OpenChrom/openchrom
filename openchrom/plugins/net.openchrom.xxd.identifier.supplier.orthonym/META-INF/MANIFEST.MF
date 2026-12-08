@@ -1,0 +1,21 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Orthonym
+Bundle-SymbolicName: net.openchrom.xxd.identifier.supplier.orthonym;singleton:=true
+Bundle-Version: 1.6.44.qualifier
+Require-Bundle: org.eclipse.core.runtime;bundle-version="3.35.0",
+ org.eclipse.chemclipse.model;bundle-version="0.9.0",
+ org.eclipse.chemclipse.processing;bundle-version="0.9.0",
+ org.eclipse.chemclipse.support;bundle-version="0.9.0",
+ org.eclipse.chemclipse.logging;bundle-version="0.9.0",
+ com.fasterxml.jackson.core.jackson-annotations;bundle-version="2.22.0",
+ org.eclipse.chemclipse.chromatogram.xxd.identifier;bundle-version="0.9.0",
+ wrapped.uk.ac.cam.ch.opsin.opsin-core;bundle-version="2.10.0",
+ net.openchrom.thirdparty.cdk;bundle-version="2.14.1",
+ net.openchrom.thirdparty.inchi;bundle-version="1.4.0",
+ com.fasterxml.woodstox.woodstox-core;bundle-version="7.1.1",
+ wrapped.dk.brics.automaton;bundle-version="1.13.1"
+Require-Capability: osgi.identity;filter:="(&(osgi.identity=net.openchrom.logging.log4j)(type=osgi.fragment))"
+Bundle-Vendor: Lablicate GmbH
+Automatic-Module-Name: net.openchrom.xxd.identifier.supplier.orthonym
+Bundle-RequiredExecutionEnvironment: JavaSE-25
