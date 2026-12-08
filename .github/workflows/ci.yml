@@ -35,7 +35,7 @@ jobs:
         MAVEN_ARGS: "--batch-mode --no-transfer-progress -Dstyle.color=always"
       run: |
         cd openchrom
-        mvn -f openchrom/pom.xml -T 1C verify -Pci
+        mvn -f openchrom/pom.xml -T 1C verify -Pci -Dmaven.compiler.failOnWarning=true
 
     - name: Print JUnit report
       if: failure()
