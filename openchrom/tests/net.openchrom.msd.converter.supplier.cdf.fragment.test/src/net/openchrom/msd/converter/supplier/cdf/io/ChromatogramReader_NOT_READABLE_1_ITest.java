@@ -27,7 +27,6 @@ import org.junit.jupiter.api.Test;
 
 import net.openchrom.msd.converter.supplier.cdf.converter.ChromatogramImportConverter;
 
-@Disabled("Does not work in CI.")
 public class ChromatogramReader_NOT_READABLE_1_ITest {
 
 	private IChromatogramMSD chromatogram;
