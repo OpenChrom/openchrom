@@ -1,0 +1,20 @@
+
+TY  - JOUR
+T1  - Orthonym: verified IUPAC names for chemical structures in the wild
+AU  - Rajan, Kohulan
+AU  - Zielesny, Achim
+AU  - Steinbeck, Christoph
+N1  - doi: 10.26434/chemrxiv.15009769/v1
+DO  - 10.26434/chemrxiv.15009769/v1
+T2  - ChemRxiv
+JF  - ChemRxiv
+JO  - ChemRxiv
+VL  - 2026
+IS  - 1002
+PB  - ChemRxiv
+M3  - doi: 10.26434/chemrxiv.15009769/v1
+UR  - https://doi.org/10.26434/chemrxiv.15009769/v1
+Y2  - 2026/12/07
+N2  - Chemical structures can be named systematically, and the 2013 IUPAC recommendations define one preferred name for each. For most of history, only a specially trained chemist or dedicated closed software tools could generate a correct, systematic molecule name from a chemical structure. Published neural structure-to-name translators can produce a fluent name for the wrong molecule. Here we present Orthonym: a generator of verified IUPAC names for chemical structures. This open, deterministic, rule-based generator emits a name only after verifying that it correctly describes the input structure. OPSIN reads back each candidate name, and the InChIKey of the parsed structure must equal that of the input; otherwise, the engine declines to name. On 2.2 million selected molecules from ChEBI, QM9, PubChem and ZINC22, it named 97.37% correctly and emitted no name for the wrong molecule. Orthonym is available under the MIT licence as a Python package and a web application. 
+AB  - Chemical structures can be named systematically, and the 2013 IUPAC recommendations define one preferred name for each. For most of history, only a specially trained chemist or dedicated closed software tools could generate a correct, systematic molecule name from a chemical structure. Published neural structure-to-name translators can produce a fluent name for the wrong molecule. Here we present Orthonym: a generator of verified IUPAC names for chemical structures. This open, deterministic, rule-based generator emits a name only after verifying that it correctly describes the input structure. OPSIN reads back each candidate name, and the InChIKey of the parsed structure must equal that of the input; otherwise, the engine declines to name. On 2.2 million selected molecules from ChEBI, QM9, PubChem and ZINC22, it named 97.37% correctly and emitted no name for the wrong molecule. Orthonym is available under the MIT licence as a Python package and a web application. 
+ER  - 

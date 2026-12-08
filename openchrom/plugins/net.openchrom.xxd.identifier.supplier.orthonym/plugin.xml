@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <extension
+         point="org.eclipse.chemclipse.chromatogram.xxd.identifier.chromatogramIdentifier">
+      <ChromatogramIdentificationSupplier
+            identifierName="Orthonym"
+            description="Calculate a IUPAC name based on the SMILES formula for each identification entry."
+            id="net.openchrom.xxd.identifier.supplier.orthonym"
+            identifier="net.openchrom.xxd.identifier.supplier.orthonym.core.ChromatogramIdentifier"
+            identifierSettings="net.openchrom.xxd.identifier.supplier.orthonym.settings.IdentifierSettings">
+      </ChromatogramIdentificationSupplier>    
+   </extension>
+</plugin>
