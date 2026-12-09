@@ -62,6 +62,7 @@ public class IsotopeHeatmapUI extends Composite {
 
 		super(parent, style);
 		initialize();
+		addDisposeListener(_ -> intensityGraphFigure.dispose());
 	}
 
 	public void update(ProcessorData processorData) {
@@ -91,12 +92,6 @@ public class IsotopeHeatmapUI extends Composite {
 			 */
 			clearRange();
 		}
-	}
-
-	@Override
-	public void dispose() {
-
-		intensityGraphFigure.dispose();
 	}
 
 	private void initialize() {
