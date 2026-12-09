@@ -70,6 +70,7 @@ public final class Structure {
 		structure.detectSkeleton();
 		structure.detectCarbonyls();
 		structure.detectHeteroatoms();
+		structure.checkCharges();
 		return structure;
 	}
 
@@ -247,8 +248,21 @@ public final class Structure {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Charges are supported in nitro groups, carboxylate anions and aminium cations only.
+	 */
+	private void checkCharges() throws NamingException {
+
 		for(int i = 0; i < graph.size(); i++) {
-			if(graph.charge(i) != 0 && !nitro[i]) {
+			if(graph.charge(i) == 0 || nitro[i]) {
+				continue;
+			}
+			Group group = groupOf[i];
+			boolean anion = group != null && group.getType() == GroupType.CARBOXYLATE && graph.charge(i) == -1;
+			boolean cation = group != null && group.getType() == GroupType.AMINIUM && graph.charge(i) == 1;
+			if(!anion && !cation) {
 				throw new NamingException("Charged species are not supported.");
 			}
 		}
@@ -368,7 +382,9 @@ public final class Structure {
 			}
 			int hetero = heteros.get(0);
 			if(graph.is(hetero, "O")) {
-				if(graph.degree(hetero) == 1) {
+				if(graph.degree(hetero) == 1 && graph.charge(hetero) == -1) {
+					register(new Group(GroupType.CARBOXYLATE, c, new int[]{c}, new int[]{oxo, hetero}, -1, -1, -1));
+				} else if(graph.degree(hetero) == 1) {
 					register(new Group(GroupType.ACID, c, new int[]{c}, new int[]{oxo, hetero}, -1, -1, -1));
 				} else if(graph.degree(hetero) == 2) {
 					int other = otherNeighbor(hetero, c);
@@ -453,6 +469,13 @@ public final class Structure {
 				}
 				if(anchors.isEmpty()) {
 					throw new NamingException("Unexpected nitrogen.");
+				}
+				if(graph.charge(i) == 1) {
+					if(graph.hydrogens(i) + nbs.length != 4) {
+						throw new NamingException("Unexpected nitrogen cation.");
+					}
+					register(new Group(GroupType.AMINIUM, -1, anchors.stream().mapToInt(Integer::intValue).toArray(), new int[]{i}, i, -1, -1));
+					continue;
 				}
 				register(new Group(GroupType.AMINE, -1, anchors.stream().mapToInt(Integer::intValue).toArray(), new int[]{i}, i, -1, -1));
 				continue;

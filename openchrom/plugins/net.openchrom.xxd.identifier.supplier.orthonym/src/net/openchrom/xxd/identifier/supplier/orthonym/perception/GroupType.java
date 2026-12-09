@@ -34,6 +34,8 @@ package net.openchrom.xxd.identifier.supplier.orthonym.perception;
  */
 public enum GroupType {
 
+	CARBOXYLATE(true, "oate", "carboxylate"), // anions are senior to cations (P-41)
+	AMINIUM(false, "aminium", "aminium"), // cations are senior to acids (P-41)
 	ACID(true, "oic acid", "carboxylic acid"), //
 	ESTER(true, "oate", "carboxylate"), //
 	ACID_HALIDE(true, "oyl", "carbonyl"), //

@@ -187,8 +187,10 @@ public abstract class Parent {
 			return stem + "ane";
 		}
 		StringBuilder builder = new StringBuilder(stem);
-		String first = Numerals.multiplier(enes.isEmpty() ? ynes.size() : enes.size());
-		if(!first.isEmpty()) {
+		/*
+		 * Euphonic 'a' if one of the endings is multiplied (buta-1,3-diene, octadeca-17-en-10,12-diyne).
+		 */
+		if(enes.size() > 1 || ynes.size() > 1) {
 			builder.append("a");
 		}
 		if(!enes.isEmpty()) {
@@ -198,7 +200,7 @@ public abstract class Parent {
 			builder.append(Numerals.multiplier(enes.size())).append("ene");
 		}
 		if(!ynes.isEmpty()) {
-			if(!enes.isEmpty() && ynes.size() == 1) {
+			if(!enes.isEmpty()) {
 				builder.setLength(builder.length() - 1);
 			}
 			if(!omitLocants) {

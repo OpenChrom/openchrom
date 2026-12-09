@@ -84,6 +84,18 @@ public final class Numerals {
 	}
 
 	/**
+	 * Joins a multiplying prefix and a suffix. The final 'a' of the prefix is elided before
+	 * the suffixes 'ol', 'amine' and 'one' (P-16.7.1: tetrol, tetramine, tetrone).
+	 */
+	public static String joinSuffix(String multiplier, String suffix) {
+
+		if(multiplier.endsWith("a") && (suffix.equals("ol") || suffix.equals("amine") || suffix.equals("one"))) {
+			return multiplier.substring(0, multiplier.length() - 1) + suffix;
+		}
+		return multiplier + suffix;
+	}
+
+	/**
 	 * Multiplying prefix for compound substituents: 2 = bis, 3 = tris, 4 = tetrakis ...
 	 */
 	public static String complexMultiplier(int n) throws NamingException {

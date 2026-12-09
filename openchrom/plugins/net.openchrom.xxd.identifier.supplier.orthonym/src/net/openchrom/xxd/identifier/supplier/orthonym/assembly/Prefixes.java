@@ -198,7 +198,7 @@ public final class Prefixes {
 
 	public static boolean startsWithLocant(String text) {
 
-		return !text.isEmpty() && (Character.isDigit(text.charAt(0)) || text.startsWith("N,") || text.startsWith("N-") || text.charAt(0) == '(' && text.length() > 1 && Character.isDigit(text.charAt(1)));
+		return !text.isEmpty() && (Character.isDigit(text.charAt(0)) || text.startsWith("N,") || text.startsWith("N-") || text.matches("^\\([0-9][^()]*\u00A7.*"));
 	}
 
 	/**
