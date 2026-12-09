@@ -38,6 +38,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import net.openchrom.xxd.identifier.supplier.orthonym.perception.Group;
 import net.openchrom.xxd.identifier.supplier.orthonym.perception.GroupType;
@@ -67,6 +69,7 @@ public final class Namer {
 	private static final int MAX_CANDIDATES = 12;
 	private static final int VARIANTS_PER_PARENT = 6;
 	private static final int MAX_DEPTH = 40;
+	private static final Pattern CONTRACTED_OXY = Pattern.compile("(.*?)(meth|eth|prop|but|phen)yl");
 	//
 	private final Structure structure;
 	private final MolGraph graph;
@@ -78,7 +81,8 @@ public final class Namer {
 	private enum Ending {
 		SUFFIX, // whole molecule
 		YL, // substituent prefix
-		CARBONYL // ring-C(=O)- substituent, e.g. cyclohexanecarbonyl
+		CARBONYL, // ring-C(=O)- substituent, e.g. cyclohexanecarbonyl
+		AMIDO // R-C(=O)-NH- substituent, e.g. acetamido, benzamido
 	}
 
 	private static final class Entry {
@@ -327,7 +331,11 @@ public final class Namer {
 		Group group = structure.groupOf(atom);
 		if(group != null && group.getCarbon() == atom) {
 			GroupType type = group.getType();
-			return type == request.principal || type == GroupType.ALDEHYDE;
+			/*
+			 * The carbon atoms of amides and esters that are not cited as suffix may be part of the
+			 * parent chain; they are then expressed by prefixes: 5-amino-5-oxopentanoic acid (P-44.1.1).
+			 */
+			return type == request.principal || type == GroupType.ALDEHYDE || type == GroupType.AMIDE || type == GroupType.ESTER;
 		}
 		return true;
 	}
@@ -558,7 +566,8 @@ public final class Namer {
 		analysis.carbonInParent = carbonInParent;
 		analysis.suffixAnchors.add(anchor);
 		switch(group.getType()) {
-			case AMINE: {
+			case AMINE:
+			case AMINIUM: {
 				int nitrogen = group.getNitrogen();
 				for(int x : graph.neighbors(nitrogen)) {
 					if(x == anchor) {
@@ -744,15 +753,23 @@ public final class Namer {
 				if(order != 1) {
 					throw new NamingException("Unsupported nitrogen substituent.");
 				}
+				List<Integer> neighbors = others(b, a);
+				if(neighbors.size() == 1 && graph.hydrogens(b) == 1) {
+					Sub amido = amido(neighbors.get(0), b);
+					if(amido != null) {
+						return amido;
+					}
+				}
 				List<Sub> subs = new ArrayList<>();
-				for(int x : others(b, a)) {
+				for(int x : neighbors) {
 					subs.add(substituent(x, b));
 				}
+				String ending = graph.charge(b) == 1 ? "azaniumyl" : "amino";
 				if(subs.isEmpty()) {
-					return Sub.simple("amino");
+					return Sub.simple(ending);
 				}
 				Prefixes.Assembled assembled = Prefixes.unlocated(subs);
-				return new Sub(assembled.text + "amino", true, assembled.depth);
+				return new Sub(assembled.text + ending, true, assembled.depth);
 			}
 			throw new NamingException("Unsupported substituent: " + symbol);
 		}
@@ -777,6 +794,8 @@ public final class Namer {
 		switch(group.getType()) {
 			case ACID:
 				return Sub.simple("carboxy");
+			case CARBOXYLATE:
+				return Sub.simple("carboxylato");
 			case ALDEHYDE:
 				return Sub.simple("formyl");
 			case NITRILE:
@@ -827,12 +846,48 @@ public final class Namer {
 	}
 
 	/**
+	 * Acylamino groups R-CO-NH- are named as amido prefixes (P-66.1.1.4.4): acetamido,
+	 * 2-aminopropanamido, benzamido, pyrrolidine-2-carboxamido. Null if not an acyl group.
+	 */
+	private Sub amido(int carbon, int nitrogen) throws NamingException {
+
+		Group group = structure.groupOf(carbon);
+		if(group == null || group.getType() != GroupType.AMIDE || group.getCarbon() != carbon || !group.contains(nitrogen)) {
+			return null;
+		}
+		List<Integer> others = skeletalOthers(carbon, nitrogen);
+		if(others.isEmpty()) {
+			return Sub.simple("formamido");
+		}
+		int next = others.get(0);
+		if(graph.isRingAtom(next)) {
+			return ringCarbonyl(carbon, next, Ending.AMIDO);
+		}
+		BitSet fragment = graph.branch(carbon, nitrogen);
+		Request request = new Request(fragment, carbon, 1, null, Ending.AMIDO);
+		NamingException last = null;
+		for(Evaluation evaluation : evaluate(request, 1)) {
+			try {
+				return renderSubstituent(evaluation, evaluation.ranked.get(0), request);
+			} catch(NamingException e) {
+				last = e;
+			}
+		}
+		throw last != null ? last : new NamingException("Amido group could not be named.");
+	}
+
+	/**
 	 * Ring-C(=O)- e.g. benzoyl, cyclohexanecarbonyl, pyridine-3-carbonyl.
 	 */
 	private Sub ringCarbonyl(int carbon, int ringAtom) throws NamingException {
 
+		return ringCarbonyl(carbon, ringAtom, Ending.CARBONYL);
+	}
+
+	private Sub ringCarbonyl(int carbon, int ringAtom, Ending ending) throws NamingException {
+
 		BitSet fragment = graph.branch(ringAtom, carbon);
-		Request request = new Request(fragment, ringAtom, 1, null, Ending.CARBONYL);
+		Request request = new Request(fragment, ringAtom, 1, null, ending);
 		Evaluation evaluation = evaluate(request, 1).get(0);
 		return renderSubstituent(evaluation, evaluation.ranked.get(0), request);
 	}
@@ -871,6 +926,14 @@ public final class Namer {
 				default:
 					break;
 			}
+		}
+		/*
+		 * The contracted forms methoxy, ethoxy, propoxy, butoxy and phenoxy may be substituted
+		 * (P-63.2.2.2): 2-methylpropoxy, (acetyloxy)methoxy, 4-chlorophenoxy.
+		 */
+		Matcher matcher = CONTRACTED_OXY.matcher(r.getName());
+		if(matcher.matches() && !matcher.group(1).endsWith("cyclo")) {
+			return new Sub(matcher.group(1) + matcher.group(2) + "oxy", r.isCompound(), r.getDepth());
 		}
 		return composite(r, "oxy");
 	}
@@ -1085,7 +1148,7 @@ public final class Namer {
 				case ALCOHOL -> "phenol";
 				case AMINE -> "aniline";
 				case ACID -> "benzoic acid";
-				case ESTER -> "benzoate";
+				case ESTER, CARBOXYLATE -> "benzoate";
 				case ACID_HALIDE -> "benzoyl";
 				case AMIDE -> "benzamide";
 				case NITRILE -> "benzonitrile";
@@ -1097,7 +1160,7 @@ public final class Namer {
 			if(parent.size() == 1) {
 				return switch(type) {
 					case ACID -> "formic acid";
-					case ESTER -> "formate";
+					case ESTER, CARBOXYLATE -> "formate";
 					case AMIDE -> "formamide";
 					case ALDEHYDE -> "formaldehyde";
 					default -> null;
@@ -1106,7 +1169,7 @@ public final class Namer {
 			if(parent.size() == 2) {
 				return switch(type) {
 					case ACID -> "acetic acid";
-					case ESTER -> "acetate";
+					case ESTER, CARBOXYLATE -> "acetate";
 					case AMIDE -> "acetamide";
 					case NITRILE -> "acetonitrile";
 					case ALDEHYDE -> "acetaldehyde";
@@ -1124,14 +1187,14 @@ public final class Namer {
 		int count = analysis.suffixAnchors.size();
 		String multiplier = Numerals.multiplier(count);
 		if(chainSuffix) {
-			return elide(core, multiplier + type.getChainSuffix());
+			return elide(core, Numerals.joinSuffix(multiplier, type.getChainSuffix()));
 		}
 		List<Locant> locants = new ArrayList<>();
 		for(int atom : analysis.suffixAnchors) {
 			locants.add(variant.locant(atom));
 		}
 		Collections.sort(locants);
-		String word = multiplier + (type.isCarbonIncluded() ? type.getRingSuffix() : type.getChainSuffix());
+		String word = Numerals.joinSuffix(multiplier, type.isCarbonIncluded() ? type.getRingSuffix() : type.getChainSuffix());
 		if(omit && variant.addedHydrogen == null) {
 			return elide(core, word);
 		}
@@ -1176,7 +1239,8 @@ public final class Namer {
 		Locant free = variant.locant(request.root);
 		List<Entry> entries = new ArrayList<>(analysis.prefixes);
 		boolean acyl = false;
-		if(request.ending == Ending.YL && parent instanceof ChainParent && free.equals(Locant.of(1)) && request.order == 1) {
+		boolean amidoChain = request.ending == Ending.AMIDO && parent instanceof ChainParent;
+		if((request.ending == Ending.YL || amidoChain) && parent instanceof ChainParent && free.equals(Locant.of(1)) && request.order == 1) {
 			for(Entry entry : entries) {
 				if(entry.atom == request.root && "oxo".equals(entry.sub.getName())) {
 					entries.remove(entry);
@@ -1191,16 +1255,33 @@ public final class Namer {
 		}
 		int features = entries.size() + (acyl ? 0 : 1);
 		boolean omit = omitLocants(parent, variant, features);
-		if(acyl) {
+		if(acyl && amidoChain) {
+			omit = parent.size() <= 2 ? entries.isEmpty() : omit;
+		} else if(acyl) {
 			omit = omit || parent.size() <= 2 && entries.isEmpty();
 		}
 		Prefixes.Assembled prefixes = assemble(parent, items, omit);
 		String core = parent.core(variant, omit);
 		String body;
-		if(acyl) {
+		if(acyl && amidoChain) {
+			body = elide(core, "amido");
+			if("ethanamido".equals(body)) {
+				body = "acetamido";
+			}
+		} else if(amidoChain) {
+			throw new NamingException("Amido group expected.");
+		} else if(acyl) {
 			body = elide(core, "oyl");
 			if("ethanoyl".equals(body)) {
 				body = "acetyl";
+			}
+		} else if(request.ending == Ending.AMIDO) {
+			if(parent.isBenzene()) {
+				body = "benzamido";
+			} else if(omit) {
+				body = core + "carboxamido";
+			} else {
+				body = core + "-" + free + "-carboxamido";
 			}
 		} else if(request.ending == Ending.CARBONYL) {
 			if(parent.isBenzene()) {
