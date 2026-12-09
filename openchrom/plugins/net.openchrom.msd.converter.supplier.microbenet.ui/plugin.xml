@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <extension
+         point="org.eclipse.chemclipse.xxd.process.ui.menu.icon">
+      <icon
+            icon="platform:/plugin/net.openchrom.msd.converter.supplier.microbenet.ui/icons/16x16/icon.png"
+            id="net.openchrom.msd.converter.supplier.microbenet">
+      </icon>
+   </extension>
+</plugin>
