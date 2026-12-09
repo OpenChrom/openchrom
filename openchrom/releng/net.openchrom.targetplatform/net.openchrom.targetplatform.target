@@ -3,13 +3,12 @@
 <target name="OpenChrom" sequenceNumber="45">
 <locations>
 	<location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">
-		<repository location="https://mirror.lablicate.com/eclipse/releases/2026-09/"/>
+		<repository location="https://mirror.lablicate.com/eclipse/releases/2026-12/"/>
 		<unit id="org.eclipse.equinox.sdk.feature.group"/>
 		<unit id="org.eclipse.platform.feature.group"/>
 		<unit id="org.eclipse.jdt.junit6.runtime"/>
 		<unit id="com.google.protobuf"/>
 		<unit id="org.jdom2"/>
-		<unit id="org.apache.aries.spifly.dynamic.bundle"/>
 		<unit id="org.glassfish.hk2.osgi-resource-locator"/>
 		<unit id="com.sun.xml.bind.jaxb-osgi"/>
 		<unit id="jakarta.xml.bind-api"/>
@@ -34,7 +33,7 @@
 		<unit id="net.openchrom.thirdparty.beam.feature.feature.group"/>
 	</location>
 	<location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">
-		<repository location="https://mirror.lablicate.com/eclipse/tools/orbit/simrel/orbit-aggregation/2026-09"/>
+		<repository location="https://mirror.lablicate.com/eclipse/tools/orbit/simrel/orbit-aggregation/2026-12"/>
 		<unit id="org.apache.commons.commons-csv"/>
 		<unit id="org.apache.logging.log4j.to.slf4j"/>
 		<unit id="org.apache.poi"/>
