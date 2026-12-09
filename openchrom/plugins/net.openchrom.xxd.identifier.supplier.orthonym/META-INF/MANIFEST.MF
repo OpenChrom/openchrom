@@ -14,7 +14,7 @@ Require-Bundle: org.eclipse.core.runtime;bundle-version="3.35.0",
  net.openchrom.thirdparty.cdk;bundle-version="2.14.1",
  net.openchrom.thirdparty.inchi;bundle-version="1.4.0",
  com.fasterxml.woodstox.woodstox-core;bundle-version="7.1.1",
- wrapped.dk.brics.automaton;bundle-version="1.13.1"
+ wrapped.dk.brics.automaton;bundle-version="1.13.0"
 Require-Capability: osgi.identity;filter:="(&(osgi.identity=net.openchrom.logging.log4j)(type=osgi.fragment))"
 Bundle-Vendor: Lablicate GmbH
 Automatic-Module-Name: net.openchrom.xxd.identifier.supplier.orthonym
