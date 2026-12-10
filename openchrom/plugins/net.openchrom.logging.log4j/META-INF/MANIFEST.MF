@@ -3,7 +3,7 @@ Automatic-Module-Name: net.openchrom.logging.log4j
 Bundle-ManifestVersion: 2
 Bundle-Name: Log4j API to SLF4J
 Bundle-SymbolicName: net.openchrom.logging.log4j
-Bundle-Version: 1.6.44.qualifier
+Bundle-Version: 1.6.45.qualifier
 Bundle-Vendor: OpenChrom
 Fragment-Host: org.apache.logging.log4j.api;bundle-version="[2.25.0,3.0.0)"
 Bundle-RequiredExecutionEnvironment: JavaSE-25

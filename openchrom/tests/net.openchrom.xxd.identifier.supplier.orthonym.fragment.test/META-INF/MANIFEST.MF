@@ -3,7 +3,7 @@ Automatic-Module-Name: net.openchrom.xxd.identifier.supplier.orthonym.fragment.t
 Bundle-ManifestVersion: 2
 Bundle-Name: Orthonym Tests
 Bundle-SymbolicName: net.openchrom.xxd.identifier.supplier.orthonym.fragment.test
-Bundle-Version: 1.6.44.qualifier
+Bundle-Version: 1.6.45.qualifier
 Bundle-Vendor: Lablicate GmbH
 Fragment-Host: net.openchrom.xxd.identifier.supplier.orthonym;bundle-version="1.6.44"
 Import-Package: org.junit.jupiter.api;version="[6.0.0,7.0.0)"
