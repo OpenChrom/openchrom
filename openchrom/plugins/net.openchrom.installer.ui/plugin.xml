@@ -304,6 +304,19 @@
 
       <pluginDescriptor
             categoryId="com.lablicate.openchrom.converters.proprietary"
+            description="Reads *.tlx and *.pkt files."
+            groupId="net.openchrom.csd.converter"
+            id="net.openchrom.csd.converter.supplier.shimadzu.toc.feature"
+            kind="converter"
+            license="Converter License Terms"
+            name="Shimadzu TOC"
+            provider="Lablicate"
+            summary="Free extension exclusively for OpenChrom®"
+            icon="icons/32x32/Shimadzu.png">
+      </pluginDescriptor>
+
+      <pluginDescriptor
+            categoryId="com.lablicate.openchrom.converters.proprietary"
             description="Reads *.r## files."
             groupId="net.openchrom.csd.converter"
             id="net.openchrom.csd.converter.supplier.thermo.atlas.feature"
