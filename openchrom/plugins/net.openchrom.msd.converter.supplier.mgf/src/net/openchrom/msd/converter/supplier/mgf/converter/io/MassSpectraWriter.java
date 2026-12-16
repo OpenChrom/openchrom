@@ -20,6 +20,7 @@ import java.util.Collection;
 
 import org.eclipse.chemclipse.converter.exceptions.FileIsNotWriteableException;
 import org.eclipse.chemclipse.converter.l10n.ConverterMessages;
+import org.eclipse.chemclipse.model.core.IChromatogramOverview;
 import org.eclipse.chemclipse.msd.converter.io.AbstractMassSpectraWriter;
 import org.eclipse.chemclipse.msd.model.core.IIon;
 import org.eclipse.chemclipse.msd.model.core.IMassSpectra;
@@ -57,7 +58,7 @@ public class MassSpectraWriter extends AbstractMassSpectraWriter {
 		fileWriter.write(System.getProperty("line.separator"));
 		fileWriter.write("TITLE=" + massSpectrum.getIdentifier());
 		fileWriter.write(System.getProperty("line.separator"));
-		fileWriter.write("RTINSECONDS=" + Integer.toString(massSpectrum.getRetentionTime()));
+		fileWriter.write("RTINSECONDS=" + Double.toString(massSpectrum.getRetentionTime() / IChromatogramOverview.SECOND_CORRELATION_FACTOR));
 		fileWriter.write(System.getProperty("line.separator"));
 		fileWriter.write("SCANS=" + Integer.toString(massSpectrum.getScanNumber()));
 		fileWriter.write(System.getProperty("line.separator"));
