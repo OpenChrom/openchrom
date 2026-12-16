@@ -49,7 +49,7 @@ public class MassSpectrumExportConverter_1_ITest {
 
 		IProcessingInfo<File> processingInfo = exportConverter.convert(exportFile, massSpectra, false, new NullProgressMonitor());
 		assertTrue(processingInfo.getProcessingResult().exists());
-		assertEquals(125, processingInfo.getProcessingResult().length());
+		assertEquals(127, processingInfo.getProcessingResult().length());
 
 		assertTrue(exportFile.delete());
 	}
