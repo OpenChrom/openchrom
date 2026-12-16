@@ -41,6 +41,7 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 	private static final String FEATURE_FULL_ID = "FEATURE_FULL_ID=";
 	private static final String FEATURELIST_FEATURE_ID = "FEATURELIST_FEATURE_ID=";
 
+	private static final String MSLEVEL = "MSLEVEL=";
 	private static final String RT_IN_SECONDS = "RTINSECONDS=";
 	private static final String PEPMASS = "PEPMASS=";
 	// TODO private static final String CHARGE = "CHARGE=";
@@ -77,11 +78,16 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 						massSpectrum.setDescription(line.replace(FEATURELIST_FEATURE_ID, "").trim());
 					}
 
+					if(line.startsWith(MSLEVEL)) {
+						massSpectrum.setMassSpectrometer(Short.parseShort(line.replace(MSLEVEL, "").trim()));
+					}
+
 					if(line.startsWith(RT_IN_SECONDS)) {
 						String retentionTimeSeconds = line.replace(RT_IN_SECONDS, "").trim();
 						int rt = Math.round(Float.parseFloat(retentionTimeSeconds) * (float)IChromatogramOverview.SECOND_CORRELATION_FACTOR);
 						massSpectrum.setRetentionTime(rt);
 					}
+
 					if(line.startsWith(PEPMASS)) {
 						String peptideMass = line.replace(PEPMASS, "").trim();
 						boolean startsWithNumber = Pattern.matches("^\\d.*", peptideMass);
