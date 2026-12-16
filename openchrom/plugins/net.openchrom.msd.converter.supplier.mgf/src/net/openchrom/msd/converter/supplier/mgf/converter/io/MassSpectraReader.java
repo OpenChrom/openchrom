@@ -45,6 +45,7 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 	private static final String FEATURE_ID = "FEATURE_ID=";
 	private static final String FEATURE_FULL_ID = "FEATURE_FULL_ID=";
 	private static final String FEATURELIST_FEATURE_ID = "FEATURELIST_FEATURE_ID=";
+	private static final String FEATURE_MS1_HEIGHT = "FEATURE_MS1_HEIGHT=";
 
 	private static final String MSLEVEL = "MSLEVEL=";
 	private static final String RT_IN_SECONDS = "RTINSECONDS=";
@@ -90,6 +91,9 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 					}
 					if(line.startsWith(FEATURELIST_FEATURE_ID)) {
 						massSpectrum.setDescription(line.replace(FEATURELIST_FEATURE_ID, "").trim());
+					}
+					if(line.startsWith(FEATURE_MS1_HEIGHT)) {
+						massSpectrum.setPrecursorBasePeak(Double.parseDouble(line.replace(FEATURE_MS1_HEIGHT, "").trim()));
 					}
 
 					if(line.startsWith(MSLEVEL)) {
