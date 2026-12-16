@@ -25,6 +25,7 @@ import org.eclipse.chemclipse.msd.converter.io.AbstractMassSpectraReader;
 import org.eclipse.chemclipse.msd.model.core.IIon;
 import org.eclipse.chemclipse.msd.model.core.IMassSpectra;
 import org.eclipse.chemclipse.msd.model.core.IStandaloneMassSpectrum;
+import org.eclipse.chemclipse.msd.model.core.Polarity;
 import org.eclipse.chemclipse.msd.model.implementation.Ion;
 import org.eclipse.chemclipse.msd.model.implementation.MassSpectra;
 import org.eclipse.chemclipse.msd.model.implementation.StandaloneMassSpectrum;
@@ -44,6 +45,7 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 	private static final String MSLEVEL = "MSLEVEL=";
 	private static final String RT_IN_SECONDS = "RTINSECONDS=";
 	private static final String PEPMASS = "PEPMASS=";
+	private static final String IONMODE = "IONMODE=";
 	// TODO private static final String CHARGE = "CHARGE=";
 
 	private static final Pattern ionPattern = Pattern.compile("(\\d+\\.\\d+) (\\d+\\.\\d+)(?: (\\d+))?");
@@ -100,6 +102,16 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 							}
 						}
 					}
+
+					if(line.startsWith(IONMODE)) {
+						String ionMode = line.replace(IONMODE, "").trim();
+						if("POSITIVE".equals(ionMode)) {
+							massSpectrum.setPolarity(Polarity.POSITIVE);
+						} else if("NEGATIVE".equals(ionMode)) {
+							massSpectrum.setPolarity(Polarity.NEGATIVE);
+						}
+					}
+
 					boolean startsWithNumber = Pattern.matches("^\\d.*", line);
 					if(startsWithNumber) {
 						Matcher matcher = ionPattern.matcher(line);
