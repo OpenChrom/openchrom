@@ -23,10 +23,14 @@ import java.util.regex.Pattern;
 import org.eclipse.chemclipse.model.core.IChromatogramOverview;
 import org.eclipse.chemclipse.msd.converter.io.AbstractMassSpectraReader;
 import org.eclipse.chemclipse.msd.model.core.IIon;
+import org.eclipse.chemclipse.msd.model.core.IIonMSn;
+import org.eclipse.chemclipse.msd.model.core.IIonTransition;
 import org.eclipse.chemclipse.msd.model.core.IMassSpectra;
 import org.eclipse.chemclipse.msd.model.core.IStandaloneMassSpectrum;
 import org.eclipse.chemclipse.msd.model.core.Polarity;
 import org.eclipse.chemclipse.msd.model.implementation.Ion;
+import org.eclipse.chemclipse.msd.model.implementation.IonMSn;
+import org.eclipse.chemclipse.msd.model.implementation.IonTransition;
 import org.eclipse.chemclipse.msd.model.implementation.MassSpectra;
 import org.eclipse.chemclipse.msd.model.implementation.StandaloneMassSpectrum;
 import org.eclipse.core.runtime.IProgressMonitor;
@@ -46,6 +50,8 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 	private static final String RT_IN_SECONDS = "RTINSECONDS=";
 	private static final String PEPMASS = "PEPMASS=";
 	private static final String IONMODE = "IONMODE=";
+	private static final String COLLISION_ENERGY = "COLLISION_ENERGY=";
+	private static final String ISOLATION_WINDOW = "ISOLATION_WINDOW=";
 	// TODO private static final String CHARGE = "CHARGE=";
 
 	private static final Pattern ionPattern = Pattern.compile("(\\d+\\.\\d+) (\\d+\\.\\d+)(?: (\\d+))?");
@@ -59,6 +65,8 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 			try (BufferedReader bufferedReader = new BufferedReader(fileReader)) {
 				String line = null;
 				IStandaloneMassSpectrum massSpectrum = null;
+				double collisionEnergy = 0;
+				double isolationWindow = 0;
 				while((line = bufferedReader.readLine()) != null) {
 					if(monitor.isCanceled()) {
 						return massSpectra;
@@ -66,6 +74,8 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 					if(line.equals(BEGIN_IONS)) {
 						massSpectrum = new StandaloneMassSpectrum();
 						massSpectrum.setFile(file);
+						collisionEnergy = 0;
+						isolationWindow = 0;
 					}
 					if(line.startsWith(TITLE)) {
 						massSpectrum.setIdentifier(line.replace(TITLE, "").trim());
@@ -112,6 +122,13 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 						}
 					}
 
+					if(line.startsWith(COLLISION_ENERGY)) {
+						collisionEnergy = parseCollisionEnergy(line.replace(COLLISION_ENERGY, ""));
+					}
+					if(line.startsWith(ISOLATION_WINDOW)) {
+						isolationWindow = Double.parseDouble(line.replace(ISOLATION_WINDOW, "").trim());
+					}
+
 					boolean startsWithNumber = Pattern.matches("^\\d.*", line);
 					if(startsWithNumber) {
 						Matcher matcher = ionPattern.matcher(line);
@@ -121,8 +138,16 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 							// TODO: String charge = matcher.group(3);
 							double mz = Double.parseDouble(mass);
 							float abundance = Float.parseFloat(intensity);
-							IIon ion = new Ion(mz, abundance);
-							massSpectrum.addIon(ion);
+							double precursorIon = massSpectrum.getPrecursorIon();
+							if(massSpectrum.getMassSpectrometer() >= 2 && precursorIon > 0) {
+								double halfWindow = isolationWindow / 2.0d;
+								IIonTransition ionTransition = new IonTransition(precursorIon - halfWindow, precursorIon + halfWindow, mz, mz, collisionEnergy, 1, 1, 0);
+								IIonMSn ionMSn = new IonMSn(mz, abundance, ionTransition);
+								massSpectrum.addIon(ionMSn);
+							} else {
+								IIon ion = new Ion(mz, abundance);
+								massSpectrum.addIon(ion);
+							}
 						}
 					}
 					if(line.equals(END_IONS)) {
@@ -132,5 +157,19 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 			}
 		}
 		return massSpectra;
+	}
+
+	private static double parseCollisionEnergy(String value) {
+
+		/*
+		 * e.g. "35.0", "[35.0]" or stepped "[20.0, 35.0, 50.0]"
+		 * A transition holds a single value, so take the first one.
+		 */
+		String[] energies = value.replace("[", "").replace("]", "").split(",");
+		try {
+			return Double.parseDouble(energies[0].trim());
+		} catch(NumberFormatException e) {
+			return 0;
+		}
 	}
 }
