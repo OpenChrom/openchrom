@@ -24,20 +24,27 @@ import org.eclipse.chemclipse.model.core.IChromatogramOverview;
 import org.eclipse.chemclipse.msd.converter.io.AbstractMassSpectraReader;
 import org.eclipse.chemclipse.msd.model.core.IIon;
 import org.eclipse.chemclipse.msd.model.core.IMassSpectra;
-import org.eclipse.chemclipse.msd.model.core.IRegularLibraryMassSpectrum;
+import org.eclipse.chemclipse.msd.model.core.IStandaloneMassSpectrum;
 import org.eclipse.chemclipse.msd.model.implementation.Ion;
 import org.eclipse.chemclipse.msd.model.implementation.MassSpectra;
-import org.eclipse.chemclipse.msd.model.implementation.RegularLibraryMassSpectrum;
+import org.eclipse.chemclipse.msd.model.implementation.StandaloneMassSpectrum;
 import org.eclipse.core.runtime.IProgressMonitor;
 
 public class MassSpectraReader extends AbstractMassSpectraReader {
 
 	private static final String BEGIN_IONS = "BEGIN IONS";
 	private static final String END_IONS = "END IONS";
+
 	private static final String TITLE = "TITLE=";
+
+	private static final String FEATURE_ID = "FEATURE_ID=";
+	private static final String FEATURE_FULL_ID = "FEATURE_FULL_ID=";
+	private static final String FEATURELIST_FEATURE_ID = "FEATURELIST_FEATURE_ID=";
+
 	private static final String RT_IN_SECONDS = "RTINSECONDS=";
 	private static final String PEPMASS = "PEPMASS=";
 	// TODO private static final String CHARGE = "CHARGE=";
+
 	private static final Pattern ionPattern = Pattern.compile("(\\d+\\.\\d+) (\\d+\\.\\d+)(?: (\\d+))?");
 	private static final Pattern peptidePattern = Pattern.compile("(\\d+\\.\\d+)(?: (\\d+\\\\.\\d+))?");
 
@@ -48,17 +55,28 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 		try (FileReader fileReader = new FileReader(file)) {
 			try (BufferedReader bufferedReader = new BufferedReader(fileReader)) {
 				String line = null;
-				IRegularLibraryMassSpectrum massSpectrum = null;
+				IStandaloneMassSpectrum massSpectrum = null;
 				while((line = bufferedReader.readLine()) != null) {
 					if(monitor.isCanceled()) {
 						return massSpectra;
 					}
 					if(line.equals(BEGIN_IONS)) {
-						massSpectrum = new RegularLibraryMassSpectrum();
+						massSpectrum = new StandaloneMassSpectrum();
 					}
 					if(line.startsWith(TITLE)) {
 						massSpectrum.setIdentifier(line.replace(TITLE, "").trim());
 					}
+
+					if(line.startsWith(FEATURE_ID)) {
+						massSpectrum.setIdentifier(line.replace(FEATURE_ID, "").trim());
+					}
+					if(line.startsWith(FEATURE_FULL_ID)) {
+						massSpectrum.setSampleName(line.replace(FEATURE_FULL_ID, "").trim());
+					}
+					if(line.startsWith(FEATURELIST_FEATURE_ID)) {
+						massSpectrum.setDescription(line.replace(FEATURELIST_FEATURE_ID, "").trim());
+					}
+
 					if(line.startsWith(RT_IN_SECONDS)) {
 						String retentionTimeSeconds = line.replace(RT_IN_SECONDS, "").trim();
 						int rt = Math.round(Float.parseFloat(retentionTimeSeconds) * (float)IChromatogramOverview.SECOND_CORRELATION_FACTOR);
