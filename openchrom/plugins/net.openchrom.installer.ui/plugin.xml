@@ -1016,7 +1016,7 @@
 
       <pluginDescriptor
             categoryId="com.lablicate.openchrom.converters.proprietary"
-            description="Reads *.db files."
+            description="Reads *.db and *.sqlite files."
             groupId="net.openchrom.wsd.converter"
             id="net.openchrom.wsd.converter.supplier.vuv.feature"
             kind="converter"
