@@ -52,6 +52,7 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 	private static final String IONMODE = "IONMODE=";
 	private static final String COLLISION_ENERGY = "COLLISION_ENERGY=";
 	private static final String ISOLATION_WINDOW = "ISOLATION_WINDOW=";
+	private static final String SCANS = "SCANS=";
 	// TODO private static final String CHARGE = "CHARGE=";
 
 	private static final Pattern ionPattern = Pattern.compile("(\\d+\\.\\d+) (\\d+\\.\\d+)(?: (\\d+))?");
@@ -127,6 +128,14 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 					}
 					if(line.startsWith(ISOLATION_WINDOW)) {
 						isolationWindow = Double.parseDouble(line.replace(ISOLATION_WINDOW, "").trim());
+					}
+					if(line.startsWith(SCANS)) {
+						// other tools write ranges like 1-5 or F1:123
+						try {
+							massSpectrum.setScanNumber(Integer.parseInt(line.replace(SCANS, "").trim()));
+						} catch(NumberFormatException e) {
+							// not a single scan number
+						}
 					}
 
 					boolean startsWithNumber = Pattern.matches("^\\d.*", line);
