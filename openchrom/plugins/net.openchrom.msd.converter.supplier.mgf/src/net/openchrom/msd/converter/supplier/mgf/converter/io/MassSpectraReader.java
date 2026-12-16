@@ -63,6 +63,7 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 					}
 					if(line.equals(BEGIN_IONS)) {
 						massSpectrum = new StandaloneMassSpectrum();
+						massSpectrum.setFile(file);
 					}
 					if(line.startsWith(TITLE)) {
 						massSpectrum.setIdentifier(line.replace(TITLE, "").trim());
