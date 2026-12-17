@@ -16,4 +16,19 @@
             isImportable="true">
       </ScanSupplier>
    </extension>
+   <extension
+         point="org.eclipse.chemclipse.fsd.converter.3DscanSupplier">
+      <ScanSupplier
+            description="Reads Generalized Analytical Markup Language Excitation-Emission Matrices."
+            exportConverter="net.openchrom.fsd.converter.supplier.gaml.converter.Scan3DExportConverter"
+            fileExtension=".gaml"
+            filterName="Fluorescence Excitation-Emission Matrix (*.gaml)"
+            id="net.openchrom.fsd.converter.supplier.gaml.spectrum3D"
+            importConverter="net.openchrom.fsd.converter.supplier.gaml.converter.Scan3DImportConverter"
+            importMagicNumberMatcher="net.openchrom.xxd.converter.supplier.gaml.converter.MagicNumberMatcher"
+            importContentMatcher="net.openchrom.fsd.converter.supplier.gaml.converter.FileContentMatcherSpectrum3D"
+            isExportable="false"
+            isImportable="true">
+      </ScanSupplier>
+   </extension>
 </plugin>
