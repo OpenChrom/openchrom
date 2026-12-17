@@ -21,17 +21,21 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.eclipse.chemclipse.model.core.IChromatogramOverview;
+import org.eclipse.chemclipse.model.identifier.ILibraryInformation;
 import org.eclipse.chemclipse.msd.converter.io.AbstractMassSpectraReader;
 import org.eclipse.chemclipse.msd.model.core.IIon;
 import org.eclipse.chemclipse.msd.model.core.IIonMSn;
 import org.eclipse.chemclipse.msd.model.core.IIonTransition;
 import org.eclipse.chemclipse.msd.model.core.IMassSpectra;
+import org.eclipse.chemclipse.msd.model.core.IRegularLibraryMassSpectrum;
+import org.eclipse.chemclipse.msd.model.core.IRegularMassSpectrum;
 import org.eclipse.chemclipse.msd.model.core.IStandaloneMassSpectrum;
 import org.eclipse.chemclipse.msd.model.core.Polarity;
 import org.eclipse.chemclipse.msd.model.implementation.Ion;
 import org.eclipse.chemclipse.msd.model.implementation.IonMSn;
 import org.eclipse.chemclipse.msd.model.implementation.IonTransition;
 import org.eclipse.chemclipse.msd.model.implementation.MassSpectra;
+import org.eclipse.chemclipse.msd.model.implementation.RegularLibraryMassSpectrum;
 import org.eclipse.chemclipse.msd.model.implementation.StandaloneMassSpectrum;
 import org.eclipse.core.runtime.IProgressMonitor;
 
@@ -59,6 +63,25 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 	private static final Pattern ionPattern = Pattern.compile("(\\d+\\.\\d+) (\\d+\\.\\d+)(?: (\\d+))?");
 	private static final Pattern peptidePattern = Pattern.compile("(\\d+\\.\\d+)(?: (\\d+\\\\.\\d+))?");
 
+	private final boolean library;
+
+	/**
+	 * Reads standalone mass spectra.
+	 */
+	public MassSpectraReader() {
+
+		this(false);
+	}
+
+	/**
+	 * @param library
+	 *            true to read library mass spectra (database), false for standalone mass spectra
+	 */
+	public MassSpectraReader(boolean library) {
+
+		this.library = library;
+	}
+
 	@Override
 	public IMassSpectra read(File file, IProgressMonitor monitor) throws IOException {
 
@@ -66,7 +89,7 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 		try (FileReader fileReader = new FileReader(file)) {
 			try (BufferedReader bufferedReader = new BufferedReader(fileReader)) {
 				String line = null;
-				IStandaloneMassSpectrum massSpectrum = null;
+				IRegularMassSpectrum massSpectrum = null;
 				double collisionEnergy = 0;
 				double isolationWindow = 0;
 				while((line = bufferedReader.readLine()) != null) {
@@ -74,102 +97,144 @@ public class MassSpectraReader extends AbstractMassSpectraReader {
 						return massSpectra;
 					}
 					if(line.equals(BEGIN_IONS)) {
-						massSpectrum = new StandaloneMassSpectrum();
-						massSpectrum.setFile(file);
+						massSpectrum = createMassSpectrum(file);
 						collisionEnergy = 0;
 						isolationWindow = 0;
 					}
-					if(line.startsWith(TITLE)) {
-						massSpectrum.setIdentifier(line.replace(TITLE, "").trim());
+					if(massSpectrum == null) {
+						continue;
 					}
-
-					if(line.startsWith(FEATURE_ID)) {
-						massSpectrum.setIdentifier(line.replace(FEATURE_ID, "").trim());
+					if(massSpectrum instanceof IRegularLibraryMassSpectrum libraryMassSpectrum) {
+						setLibraryMassSpectrum(libraryMassSpectrum, line);
+					} else if(massSpectrum instanceof IStandaloneMassSpectrum standaloneMassSpectrum) {
+						setStandaloneMassSpectrum(standaloneMassSpectrum, line);
 					}
-					if(line.startsWith(FEATURE_FULL_ID)) {
-						massSpectrum.setSampleName(line.replace(FEATURE_FULL_ID, "").trim());
-					}
-					if(line.startsWith(FEATURELIST_FEATURE_ID)) {
-						massSpectrum.setDescription(line.replace(FEATURELIST_FEATURE_ID, "").trim());
-					}
-					if(line.startsWith(FEATURE_MS1_HEIGHT)) {
-						massSpectrum.setPrecursorBasePeak(Double.parseDouble(line.replace(FEATURE_MS1_HEIGHT, "").trim()));
-					}
-
-					if(line.startsWith(MSLEVEL)) {
-						massSpectrum.setMassSpectrometer(Short.parseShort(line.replace(MSLEVEL, "").trim()));
-					}
-
-					if(line.startsWith(RT_IN_SECONDS)) {
-						String retentionTimeSeconds = line.replace(RT_IN_SECONDS, "").trim();
-						int rt = Math.round(Float.parseFloat(retentionTimeSeconds) * (float)IChromatogramOverview.SECOND_CORRELATION_FACTOR);
-						massSpectrum.setRetentionTime(rt);
-					}
-
-					if(line.startsWith(PEPMASS)) {
-						String peptideMass = line.replace(PEPMASS, "").trim();
-						boolean startsWithNumber = Pattern.matches("^\\d.*", peptideMass);
-						if(startsWithNumber) {
-							Matcher matcher = peptidePattern.matcher(peptideMass);
-							if(matcher.find()) {
-								double precursorIon = Double.parseDouble(matcher.group(1));
-								massSpectrum.setPrecursorIon(precursorIon);
-							}
-						}
-					}
-
-					if(line.startsWith(IONMODE)) {
-						String ionMode = line.replace(IONMODE, "").trim();
-						if("POSITIVE".equals(ionMode)) {
-							massSpectrum.setPolarity(Polarity.POSITIVE);
-						} else if("NEGATIVE".equals(ionMode)) {
-							massSpectrum.setPolarity(Polarity.NEGATIVE);
-						}
-					}
-
+					setRegularMassSpectrum(massSpectrum, line);
 					if(line.startsWith(COLLISION_ENERGY)) {
 						collisionEnergy = parseCollisionEnergy(line.replace(COLLISION_ENERGY, ""));
 					}
 					if(line.startsWith(ISOLATION_WINDOW)) {
 						isolationWindow = Double.parseDouble(line.replace(ISOLATION_WINDOW, "").trim());
 					}
-					if(line.startsWith(SCANS)) {
-						// other tools write ranges like 1-5 or F1:123
-						try {
-							massSpectrum.setScanNumber(Integer.parseInt(line.replace(SCANS, "").trim()));
-						} catch(NumberFormatException e) {
-							// not a single scan number
-						}
-					}
-
-					boolean startsWithNumber = Pattern.matches("^\\d.*", line);
-					if(startsWithNumber) {
-						Matcher matcher = ionPattern.matcher(line);
-						if(matcher.find()) {
-							String mass = matcher.group(1);
-							String intensity = matcher.group(2);
-							// TODO: String charge = matcher.group(3);
-							double mz = Double.parseDouble(mass);
-							float abundance = Float.parseFloat(intensity);
-							double precursorIon = massSpectrum.getPrecursorIon();
-							if(massSpectrum.getMassSpectrometer() >= 2 && precursorIon > 0) {
-								double halfWindow = isolationWindow / 2.0d;
-								IIonTransition ionTransition = new IonTransition(precursorIon - halfWindow, precursorIon + halfWindow, mz, mz, collisionEnergy, 1, 1, 0);
-								IIonMSn ionMSn = new IonMSn(mz, abundance, ionTransition);
-								massSpectrum.addIon(ionMSn);
-							} else {
-								IIon ion = new Ion(mz, abundance);
-								massSpectrum.addIon(ion);
-							}
-						}
-					}
+					addIon(massSpectrum, line, collisionEnergy, isolationWindow);
 					if(line.equals(END_IONS)) {
 						massSpectra.addMassSpectrum(massSpectrum);
+						massSpectrum = null;
 					}
 				}
 			}
 		}
 		return massSpectra;
+	}
+
+	private IRegularMassSpectrum createMassSpectrum(File file) {
+
+		if(library) {
+			IRegularLibraryMassSpectrum libraryMassSpectrum = new RegularLibraryMassSpectrum();
+			libraryMassSpectrum.getLibraryInformation().setDatabase(file.getName());
+			return libraryMassSpectrum;
+		} else {
+			IStandaloneMassSpectrum standaloneMassSpectrum = new StandaloneMassSpectrum();
+			standaloneMassSpectrum.setFile(file);
+			return standaloneMassSpectrum;
+		}
+	}
+
+	private void setLibraryMassSpectrum(IRegularLibraryMassSpectrum massSpectrum, String line) {
+
+		ILibraryInformation libraryInformation = massSpectrum.getLibraryInformation();
+		if(line.startsWith(TITLE)) {
+			libraryInformation.setName(line.replace(TITLE, "").trim());
+		}
+		if(line.startsWith(FEATURE_FULL_ID)) {
+			libraryInformation.setReferenceIdentifier(line.replace(FEATURE_FULL_ID, "").trim());
+		}
+		if(line.startsWith(FEATURELIST_FEATURE_ID)) {
+			libraryInformation.setComments(line.replace(FEATURELIST_FEATURE_ID, "").trim());
+		}
+	}
+
+	private void setStandaloneMassSpectrum(IStandaloneMassSpectrum massSpectrum, String line) {
+
+		if(line.startsWith(TITLE)) {
+			massSpectrum.setIdentifier(line.replace(TITLE, "").trim());
+		}
+		if(line.startsWith(FEATURE_FULL_ID)) {
+			massSpectrum.setSampleName(line.replace(FEATURE_FULL_ID, "").trim());
+		}
+		if(line.startsWith(FEATURELIST_FEATURE_ID)) {
+			massSpectrum.setDescription(line.replace(FEATURELIST_FEATURE_ID, "").trim());
+		}
+	}
+
+	private void setRegularMassSpectrum(IRegularMassSpectrum massSpectrum, String line) {
+
+		if(line.startsWith(FEATURE_ID)) {
+			massSpectrum.setIdentifier(line.replace(FEATURE_ID, "").trim());
+		}
+		if(line.startsWith(FEATURE_MS1_HEIGHT)) {
+			massSpectrum.setPrecursorBasePeak(Double.parseDouble(line.replace(FEATURE_MS1_HEIGHT, "").trim()));
+		}
+		if(line.startsWith(MSLEVEL)) {
+			massSpectrum.setMassSpectrometer(Short.parseShort(line.replace(MSLEVEL, "").trim()));
+		}
+		if(line.startsWith(RT_IN_SECONDS)) {
+			String retentionTimeSeconds = line.replace(RT_IN_SECONDS, "").trim();
+			int rt = Math.round(Float.parseFloat(retentionTimeSeconds) * (float)IChromatogramOverview.SECOND_CORRELATION_FACTOR);
+			massSpectrum.setRetentionTime(rt);
+		}
+		if(line.startsWith(PEPMASS)) {
+			String peptideMass = line.replace(PEPMASS, "").trim();
+			boolean startsWithNumber = Pattern.matches("^\\d.*", peptideMass);
+			if(startsWithNumber) {
+				Matcher matcher = peptidePattern.matcher(peptideMass);
+				if(matcher.find()) {
+					double precursorIon = Double.parseDouble(matcher.group(1));
+					massSpectrum.setPrecursorIon(precursorIon);
+				}
+			}
+		}
+		if(line.startsWith(IONMODE)) {
+			String ionMode = line.replace(IONMODE, "").trim();
+			if("POSITIVE".equals(ionMode)) {
+				massSpectrum.setPolarity(Polarity.POSITIVE);
+			} else if("NEGATIVE".equals(ionMode)) {
+				massSpectrum.setPolarity(Polarity.NEGATIVE);
+			}
+		}
+		if(line.startsWith(SCANS)) {
+			// other tools write ranges like 1-5 or F1:123
+			try {
+				massSpectrum.setScanNumber(Integer.parseInt(line.replace(SCANS, "").trim()));
+			} catch(NumberFormatException e) {
+				// not a single scan number
+			}
+		}
+	}
+
+	private void addIon(IRegularMassSpectrum massSpectrum, String line, double collisionEnergy, double isolationWindow) {
+
+		boolean startsWithNumber = Pattern.matches("^\\d.*", line);
+		if(startsWithNumber) {
+			Matcher matcher = ionPattern.matcher(line);
+			if(matcher.find()) {
+				String mass = matcher.group(1);
+				String intensity = matcher.group(2);
+				// TODO: String charge = matcher.group(3);
+				double mz = Double.parseDouble(mass);
+				float abundance = Float.parseFloat(intensity);
+				double precursorIon = massSpectrum.getPrecursorIon();
+				if(massSpectrum.getMassSpectrometer() >= 2 && precursorIon > 0) {
+					double halfWindow = isolationWindow / 2.0d;
+					IIonTransition ionTransition = new IonTransition(precursorIon - halfWindow, precursorIon + halfWindow, mz, mz, collisionEnergy, 1, 1, 0);
+					IIonMSn ionMSn = new IonMSn(mz, abundance, ionTransition);
+					massSpectrum.addIon(ionMSn);
+				} else {
+					IIon ion = new Ion(mz, abundance);
+					massSpectrum.addIon(ion);
+				}
+			}
+		}
 	}
 
 	private static double parseCollisionEnergy(String value) {
