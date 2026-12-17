@@ -2,7 +2,7 @@
 <feature
       id="net.openchrom.xxd.identifier.supplier.orthonym.feature"
       label="Orthonym"
-      version="1.6.45.qualifier"
+      version="1.6.46.qualifier"
       provider-name="OpenChrom">
 
    <description url="http://www.openchrom.net">
